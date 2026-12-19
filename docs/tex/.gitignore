@@ -1,0 +1,49 @@
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+
+# Bibliography (Biber / BibTeX)
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.bib.bak
+
+# Other generated files
+*.nav
+*.snm
+*.vrb
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.lol
+*.idx
+*.ilg
+*.ind
+*.dvi
+
+# Latexmk
+*.latexmk
+
+# Editor temporary files
+*~
+*.swp
+*.swo
+.*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db

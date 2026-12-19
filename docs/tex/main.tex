@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper]{report}
+
+%%%%% PACKAGES %%%%%
+
+% Encoding and language
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+
+% Mathematics
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% Page layout
+\usepackage[a4paper,margin=3cm]{geometry}
+\usepackage{parskip}
+
+% Figures and tables
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{tabularx}
+\usepackage{array}
+
+% Bibliography
+\usepackage[
+	backend=biber,
+	style=numeric,
+	sorting=none,
+	maxbibnames=99
+]{biblatex}
+\addbibresource{references.bib}
+
+% Hyperlinks and references
+\usepackage[
+	colorlinks=true,
+	linkcolor=black,
+	citecolor=blue,
+	urlcolor=blue,
+	pdfstartview=FitH
+]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+%%%%% FORMATTING %%%%%
+
+% Captions
+\captionsetup{
+	font=small,
+	labelfont=bf,
+	justification=centering
+}
+
+%%%%% DOCUMENT %%%%%
+
+\begin{document}
+
+%%%%% TITLE PAGE %%%%%
+
+\begin{titlepage}
+
+	\begin{figure}[htbp]
+		\includegraphics[height=2.2cm]{logo.jpg}
+		\hspace{0.75cm}
+		\includegraphics[height=2.2cm]{mia.png}
+	\end{figure}
+
+	\vspace*{3.5cm}
+
+	\begin{center}
+
+		{\LARGE \textbf{AortaVision} \par}
+
+		\vspace{1.2cm}
+
+		{\large
+			Adrien Gueguen \\[0.5cm]
+			Master MiX \\[0.5cm]
+			EDP
+		\par}
+
+		\vspace{1cm}
+
+		{\large Décembre 2026 \par}
+
+	\end{center}
+
+\end{titlepage}
+
+%%%%% TABLE OF CONTENTS %%%%%
+
+\tableofcontents
+
+\clearpage
+
+%%%%% INTRODUCTION %%%%%
+
+\chapter*{Introduction}
+\phantomsection
+\addcontentsline{toc}{chapter}{Introduction}
+
+%%%%% STATIC ANALYSIS %%%%%
+
+\chapter{Static Analysis}
+\phantomsection
+
+\section{}
+
+\subsection{}
+
+\begin{equation}
+	a = \sigma\left(\sum_j w_j x_j + b\right)
+	\label{}
+\end{equation}
+
+\subsection{}
+
+\begin{figure}[htbp]
+	\centering
+	% \includegraphics[width=0.8\textwidth]{.png}
+	\caption{}
+	\label{fig:lab}
+\end{figure}
+
+\subsection{}
+
+\subsection{}
+
+\section{}
+
+\subsection{}
+
+\cite{hounsfield1973ct} :
+($< 100\,\text{HU}$)
+($100$--$200\,\text{HU}$)
+($> 200\,\text{HU}$).
+
+\begin{itemize}
+	\item AVT \cite{radl2022avt} :
+	\item AortaSeg-60 \cite{elrahal2026aortaseg60} :
+\end{itemize}
+
+\subsection{}
+
+%%%%% CONCLUSION %%%%%
+
+\chapter*{Conclusion}
+\phantomsection
+\addcontentsline{toc}{chapter}{Conclusion}
+
+%%%%% BIBLIOGRAPHY %%%%%
+
+\printbibliography[
+	heading=bibintoc,
+	title={Bibliography}
+]
+
+\end{document}
