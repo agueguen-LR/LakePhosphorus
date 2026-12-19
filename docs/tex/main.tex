@@ -69,7 +69,7 @@
 
 	\begin{center}
 
-		{\LARGE \textbf{AortaVision} \par}
+		{\LARGE \textbf{LakePhosphorus} \par}
 
 		\vspace{1.2cm}
 
@@ -81,7 +81,7 @@
 
 		\vspace{1cm}
 
-		{\large Décembre 2026 \par}
+		{\large December 2026 \par}
 
 	\end{center}
 
@@ -101,46 +101,348 @@
 
 %%%%% STATIC ANALYSIS %%%%%
 
-\chapter{Static Analysis}
+\chapter{}
 \phantomsection
 
-\section{}
+\section{Justification of the Two-Dimensional Approximation}
+\label{sec:lake_geometry}
 
-\subsection{}
+\subsection{Physical justification for a two-dimensional model}
 
-\begin{equation}
-	a = \sigma\left(\sum_j w_j x_j + b\right)
-	\label{}
-\end{equation}
+The objective is to investigate the horizontal propagation and
+dispersion of phosphorus originating from one to three localized
+pollution sources situated on the same side of a lake.
 
-\subsection{}
+Consequently, horizontal concentration gradients are expected
+to be important, whereas vertical concentration gradients are
+assumed to be negligible.
 
-\begin{figure}[htbp]
-	\centering
-	% \includegraphics[width=0.8\textwidth]{.png}
-	\caption{}
-	\label{fig:lab}
-\end{figure}
+A vertically averaged two-dimensional model is appropriate for
+relatively shallow water bodies when the water column is sufficiently
+well mixed in the vertical direction
+\cite{EPA1985} \cite{StroomKardinaal2016}.
 
-\subsection{}
+In particular, vertically averaged models have been widely used
+for shallow lakes and water bodies. Their main assumption is that
+the vertical distribution of the simulated constituent can be
+represented by its depth-averaged concentration
+\cite{EPA1985}.
 
-\subsection{}
-
-\section{}
-
-\subsection{}
-
-\cite{hounsfield1973ct} :
-($< 100\,\text{HU}$)
-($100$--$200\,\text{HU}$)
-($> 200\,\text{HU}$).
+The following physical assumptions are therefore imposed:
 
 \begin{itemize}
-	\item AVT \cite{radl2022avt} :
-	\item AortaSeg-60 \cite{elrahal2026aortaseg60} :
+	\item The lake has a constant and uniform mean depth,
+		to be selected within the range established in
+		Section~\ref{subsec:depth_range}.
+	\item Vertical mixing is sufficiently rapid to prevent
+		significant persistent phosphorus concentration gradients
+		over the water column.
+	\item Thermal stratification and density-driven vertical
+		circulation are neglected.
+	\item The pollution inputs have approximately the same
+		temperature and density as the receiving lake water, so that
+		they do not generate significant density-driven underflows
+		or overflows.
+	\item Horizontal variations in phosphorus concentration are
+		retained and explicitly resolved.
 \end{itemize}
 
-\subsection{}
+\subsection{Selection of a reasonable lake depth}
+\label{subsec:depth_range}
+
+The chosen lake depth should be sufficiently small to favor frequent
+vertical mixing and limit persistent thermal stratification.
+
+In the literature, shallow polymictic lakes are commonly
+characterized by a mean depth below $3\,\mathrm{m}$. These
+lakes are generally subject to frequent mixing of the entire
+water column and do not exhibit prolonged summer stratification
+\cite{StroomKardinaal2016}.
+
+However, this threshold should not be interpreted as a strict
+physical limit. The occurrence of stratification also depends
+on factors such as wind exposure, surface area, climatic
+conditions and the thermal structure of the water column.
+
+For the present study, a preliminary range of mean depths is
+therefore proposed:
+\begin{equation}
+	\boxed{
+		1\,\mathrm{m} \leq h \leq 3\,\mathrm{m}.
+	}
+\end{equation}
+
+This interval represents a plausible range for an idealized
+shallow lake in which frequent vertical mixing can reasonably
+be expected.
+
+The reference mean depth selected for the initial simulations is:
+\begin{equation}
+	\boxed{h=2\,\mathrm{m}}
+\end{equation}
+
+\subsection{Condition on vertical mixing}
+
+The validity of the depth-averaged approximation depends on
+the relative timescales of vertical mixing and horizontal
+pollutant transport.
+
+A characteristic vertical mixing timescale can be estimated
+using
+\begin{equation}
+	t_{\mathrm{mix},z}
+	\sim \frac{h^2}{K_z},
+\end{equation}
+where $K_z$ is the effective vertical turbulent diffusivity,
+expressed in $\mathrm{m^2/s}$.
+
+Experimental measurements in shallow lakes provide useful
+reference values for this parameter. In particular,
+Lorke (1998) measured a mean vertical turbulent diffusivity
+of approximately $10^{-5}\,\mathrm{m^2/s}$ in the surface
+mixed layer of Müggelsee, a shallow polymictic lake
+\cite{Lorke1998}.
+
+Furthermore, observations in Lake Simcoe indicate that
+vertical diffusivities in the upper mixed layer can range
+from approximately $10^{-5}$ to $10^{-4}\,\mathrm{m^2/s}$,
+while considerably lower values can occur in stratified
+layers \cite{Valerio2015}.
+
+Based on these observations, the following value is
+adopted for the present study:
+\begin{equation}
+	\boxed{
+		K_z = 10^{-5}\,\mathrm{m^2/s}
+	}
+\end{equation}
+
+A characteristic horizontal transport timescale can be
+estimated from the time required for the pollutant to travel
+a characteristic horizontal distance $L$ \cite{EPA1985}:
+\begin{equation}
+	t_{\mathrm{horizontal}}
+	\sim
+	\min\left(\frac{L}{U},\frac{L^2}{D}\right),
+\end{equation}
+where $U$ is the characteristic horizontal water velocity
+and $D$ is the horizontal diffusion coefficient.
+
+For the water column to be considered vertically homogeneous,
+vertical mixing should occur significantly faster than
+horizontal pollutant transport:
+\begin{equation}
+	\boxed{
+		t_{\mathrm{mix},z}
+		\ll t_{\mathrm{horizontal}}.
+	}
+\end{equation}
+
+The above condition will be used to assess the consistency
+of the depth-averaged approximation once the horizontal
+transport parameters have been established. Nevertheless,
+a two-dimensional model will be adopted throughout this
+study, even if the condition is not fully satisfied.
+In that case, the neglect of vertical concentration
+gradients will constitute a limitation of the model and
+will be taken into account when interpreting the results.
+
+\section{Governing Equation for Phosphorus Transport}
+\label{sec:governing_equation}
+
+\subsection{Advection--diffusion--adsorption equation}
+
+The transport of dissolved phosphorus within the lake is
+described using a two-dimensional depth-averaged
+advection--diffusion equation, incorporating a first-order
+adsorption term and localized external sources.
+
+The governing equation is written in conservative form as
+\begin{equation}
+	\boxed{
+		\frac{\partial C}{\partial t}
+		+ \nabla \cdot (\mathbf{u}C)
+		=
+		\nabla \cdot (D\nabla C)
+		- k_{\mathrm{ads}}C
+		+ S(x,y,t)
+	}
+	\label{eq:phosphorus_transport}
+\end{equation}
+
+where:
+
+\begin{itemize}
+	\item $C(x,y,t)$ is the depth-averaged dissolved phosphorus concentration
+		($\mathrm{g/m^3}$);
+	\item $\mathbf{u}=(u_x,u_y)$ is the horizontal water
+		velocity field ($\mathrm{m/s}$);
+	\item $D$ is the effective horizontal diffusion coefficient
+		($\mathrm{m^2/s}$);
+	\item $k_{\mathrm{ads}}$ is the effective first-order
+		adsorption coefficient ($\mathrm{s^{-1}}$);
+	\item $S(x,y,t)$ is the external phosphorus source term
+		($\mathrm{g/m^3/s}$).
+\end{itemize}
+
+The equation accounts for four distinct physical mechanisms:
+temporal concentration changes, horizontal advection,
+horizontal diffusion, and phosphorus removal through
+adsorption onto lake sediments, together with external
+pollution inputs.
+
+\subsection{Representation of localized pollution sources}
+
+The pollution inputs are assumed to operate continuously
+at fixed positions within the lake.
+
+For a total of $N$ pollution sources, where
+$N\in\{1,2,3\}$, the source function is expressed as
+\begin{equation}
+	S(x,y,t)=\sum_{i=1}^{N}S_i(x,y,t).
+\end{equation}
+
+Each source is characterized by its position
+$(x_i,y_i)$, input flow rate $Q_i$, and phosphorus
+concentration $C_{\mathrm{in}}$.
+
+To represent localized inputs while avoiding mathematical
+singularities associated with ideal point sources, a
+Gaussian spatial distribution is introduced:
+\begin{equation}
+	S_i(x,y)=
+	\frac{Q_i C_{\mathrm{in}}}{h}
+	\frac{1}{2\pi\sigma_i^2}
+	\exp\left(
+		-\frac{(x-x_i)^2+(y-y_i)^2}
+		{2\sigma_i^2}
+	\right).
+\end{equation}
+
+Here, $h$ is the lake depth and $\sigma_i$ characterizes
+the spatial extent of the $i$-th pollution input.
+
+The factor $1/h$ accounts for the vertical depth-averaging
+of the phosphorus mass input. Since the model is two-dimensional,
+the source is distributed over the horizontal plane. Dividing
+the phosphorus mass input rate by the lake depth $h$ converts
+the areal mass input rate into a volumetric source term,
+consistent with the depth-averaged concentration
+$C$ expressed in $\mathrm{g/m^3}$.
+
+Consequently, the source term satisfies the required units:
+\[
+	[S_i]=\mathrm{g/(m^3\,s)}.
+\]
+
+The Gaussian distribution is normalized over the lake
+domain so that its integral corresponds to the prescribed
+phosphorus mass input rate.
+
+The input phosphorus concentration is fixed at
+\begin{equation}
+	C_{\mathrm{in}}
+	=5\times10^{-5}\,\mathrm{g/L}
+	=0.05\,\mathrm{g/m^3}.
+\end{equation}
+
+The total pollution flow rate is divided equally among all sources,
+such that each source contributes the same quantity of phosphorus.
+This ensures an equal phosphorus mass input rate from every source,
+allowing the effects of different numbers of pollution inputs to be
+compared while keeping the total pollution input constant.
+
+\subsection{Choice of the phosphorus adsorption model}
+\label{subsec:adsorption_model}
+
+Phosphorus retention by lake sediments involves several
+interacting processes, including adsorption, desorption,
+sedimentation, phosphorus accumulation and chemical
+equilibrium. More sophisticated models explicitly describe
+these mechanisms by introducing additional state variables
+for dissolved and sediment-bound phosphorus, together with
+non-linear sorption relationships and sediment-water
+exchange processes \cite{Wang2003}.
+
+Since the primary objective is to investigate the horizontal
+transport and dispersion of dissolved phosphorus, a
+simplified first-order removal model is adopted instead.
+This approach provides a practical representation of
+phosphorus retention without introducing additional
+sediment state variables.
+
+The removal rate is therefore expressed as:
+\begin{equation}
+	R_{\mathrm{ads}}=k_{\mathrm{ads}}C,
+\end{equation}
+where $k_{\mathrm{ads}}$ is an effective first-order
+sediment-retention coefficient, expressed in
+$\mathrm{s^{-1}}$.
+
+This formulation assumes that the sediment retention
+capacity remains approximately constant over the
+simulation period and that phosphorus removal is
+irreversible. Sediment accumulation and subsequent
+desorption are therefore neglected. First-order
+formulations have nevertheless been used in phosphorus
+sorption models when the amount of phosphorus already
+adsorbed onto sediment particles can be considered
+approximately constant \cite{Wang2003}.
+
+\subsubsection{Selection of the adsorption coefficient}
+
+A reasonable order of magnitude for the effective
+phosphorus removal coefficient can be estimated from
+the apparent settling velocity approach used in lake
+water-quality modelling.
+
+The US Environmental Protection Agency reports apparent
+phosphorus settling velocities ranging from approximately
+$0.04$ to $0.18\,\mathrm{m/day}$, with
+$0.1\,\mathrm{m/day}$ suggested as a representative
+starting value for site-specific calculations
+\cite{EPA1983}.
+
+The corresponding first-order removal coefficient is
+related to the apparent settling velocity by:
+\begin{equation}
+	k_{\mathrm{ads}}=\frac{v'}{h},
+\end{equation}
+where $v'$ is the apparent phosphorus settling velocity
+and $h$ is the mean lake depth.
+
+Considering the previously established depth range
+\begin{equation}
+	1\,\mathrm{m}\leq h\leq 3\,\mathrm{m},
+\end{equation}
+the resulting range of effective removal coefficients
+is estimated as:
+\begin{equation}
+	\boxed{
+		1.5\times10^{-7}
+		\leq k_{\mathrm{ads}}
+		\leq 2.1\times10^{-6}
+		\quad \mathrm{s^{-1}}.
+	}
+\end{equation}
+
+For the present study, a representative apparent
+settling velocity of $0.1\,\mathrm{m/day}$ and a
+reference lake depth of $2\,\mathrm{m}$ are selected.
+This gives:
+\begin{equation}
+	k_{\mathrm{ads}}
+	=\frac{0.1}{2\times86400}
+	\approx 5.8\times10^{-7}\,\mathrm{s^{-1}}.
+\end{equation}
+
+The following value is therefore adopted throughout
+the initial simulations:
+\begin{equation}
+	\boxed{
+		k_{\mathrm{ads}}=5.8\times10^{-7}\,\mathrm{s^{-1}}.
+	}
+\end{equation}
 
 %%%%% CONCLUSION %%%%%
 
