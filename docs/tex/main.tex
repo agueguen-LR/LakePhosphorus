@@ -1242,6 +1242,7 @@ The reference parameter values are listed here:
 		\hline
 		Parameter & Symbol & Reference value \\
 		\hline
+		Lake surface area & $A$ & $2\ \mathrm{km^2}$ \\
 		Average lake depth & $h$ & $2\ \mathrm{m}$ \\
 		Input phosphorus concentration & $C_{\mathrm{in}}$
 		& $0.05\ \mathrm{g.m^{-3}}$ \\
@@ -1320,9 +1321,10 @@ Where $(x_L,y_L)$ denotes the centre of the lake, and:
 
 Homogeneous Neumann boundary conditions are imposed:
 \[
-	\frac{\partial C}{\partial n}=0
-	\qquad \text{on } \partial\Omega.
+	\nabla C\cdot\mathbf{n}=0
+	\qquad \text{on } \partial\Omega,
 \]
+where $\mathbf{n}$ is the outward unit normal vector.
 
 The velocity is decomposed into normal and tangential
 components at the lake boundary:
@@ -1368,6 +1370,107 @@ structured and unstructured meshes, making it suitable for
 computational domains with different geometries. It is widely used
 for transport equations and conservation laws in fluid mechanics and
 environmental modelling \cite{EymardGallouetHerbin2000}.
+
+\subsection{Simulation Methodology}
+
+The simulations are divided into two stages: static and
+dynamic simulations. This approach allows the influence
+of the number of pollution sources to be investigated
+both under steady-state conditions and over time.
+
+First, static simulations are performed for
+$N=1,2,3$ pollution sources. For each configuration,
+the steady-state concentration distribution is calculated.
+These distributions are then used as initial conditions
+for the corresponding dynamic simulations.
+
+In the second stage, dynamic simulations are performed
+over a period of $\boxed{T=50\,\mathrm{days}}$. The number
+of pollution sources is changed from the static simulation,
+while the total discharge rate and all other model
+parameters are kept constant. This allows the effect of
+changing the number and spatial arrangement of sources,
+on the evolution of the phosphorus concentration to be
+investigated.
+
+The lake is represented by a circular domain of radius
+$R$, with its centre placed at the origin of the
+coordinate system:
+\[
+	\Omega=\{(x,y)\in\mathbb{R}^2:
+	x^2+y^2\leq R^2\}.
+\]
+The pollution sources are placed along the left-hand
+side of the lake boundary. The first source is always
+kept at the same position,
+\[
+	(x_1,y_1)=(-R,0).
+\]
+Additional sources are placed symmetrically above and
+below the horizontal axis. Their positions are defined
+using an angle $\alpha$:
+\[
+	(x_i,y_i)=
+	\left(-R\cos\alpha_i,\,
+	R\sin\alpha_i\right).
+\]
+The angle is fixed at
+\[
+	\boxed{\alpha=30^\circ}.
+\]
+The source configurations are therefore
+\[
+	\begin{aligned}
+		N=1:\quad&
+		(-R,0),\\
+		N=2:\quad&
+		(-R,0),\quad
+		(-R\cos\alpha,R\sin\alpha),\\
+		N=3:\quad&
+		(-R,0),\quad
+		(-R\cos\alpha,R\sin\alpha),\quad
+		(-R\cos\alpha,-R\sin\alpha).
+	\end{aligned}
+\]
+Thus, the original source remains fixed while additional
+sources are introduced at different positions. The
+discharge is divided equally between the sources, so
+that the total phosphorus input remains unchanged.
+
+Since the sources are located on the shoreline, part
+of each Gaussian source distribution lies outside the
+lake domain. To compensate for this, the Gaussian
+source terms are multiplied by a factor of $2$, assuming
+that approximately half of each distribution lies
+within the lake.
+
+This approximation is appropriate since the source width
+is small compared with the lake radius. In the present
+model, $A=2\,\mathrm{km^2}$ gives
+$R=\sqrt{A/\pi}\approx798\,\mathrm{m}$, while
+$\sigma_i=5\,\mathrm{m}$. Thus,
+$\sigma_i/R\approx0.0063$, and the lake boundary is
+locally well approximated by a straight line near each
+source.
+Exact normalization would require calculating
+the fraction of each Gaussian distribution contained
+within the lake and dividing by this fraction.
+
+For the temporal discretisation, the implicit Backward
+Euler method is adopted. This method avoids the
+diffusion-related stability restriction associated with
+explicit time-stepping schemes, allowing larger time
+steps to be used. A time step of
+\[
+	\boxed{\Delta t=600\,\mathrm{s}}
+\]
+is selected, corresponding to 10 minutes. A 50-day
+simulation therefore consists of 7200 time steps.
+
+The time step is chosen to provide a reasonable balance
+between computational cost and temporal resolution.
+Its adequacy can be checked by comparing the results
+with simulations performed using a smaller time step.
 
 %%%%% CONCLUSION %%%%%
 
