@@ -183,7 +183,7 @@ The reference mean depth selected for the initial simulations is:
 
 \subsection{Condition on vertical mixing}
 
-The validity of the depth-averaged approximation depends on
+The validity of a depth-averaged approximation depends on
 the relative timescales of vertical mixing and horizontal
 pollutant transport.
 
@@ -225,8 +225,10 @@ a characteristic horizontal distance $L$ \cite{EPA1985}:
 	\sim
 	\min\left(\frac{L}{U},\frac{L^2}{D}\right),
 \end{equation}
-where $U$ is the characteristic horizontal water velocity
-and $D$ is the horizontal diffusion coefficient.
+where $U$ is the characteristic horizontal water velocity,
+which will be established in Section~\ref{subsec:velocity_field},
+and $D$ is the horizontal diffusion coefficient, established in
+Section~\ref{subsec:diffusion_coef}
 
 For the water column to be considered vertically homogeneous,
 vertical mixing should occur significantly faster than
@@ -319,6 +321,10 @@ Gaussian spatial distribution is introduced:
 	\right).
 \end{equation}
 
+The factor $\frac{1}{2\pi\sigma_i^2}$ is the normalization
+factor, ensuring that the Gaussian spatial distribution
+integrates to one over the horizontal plane.
+
 Here, $h$ is the lake depth and $\sigma_i$ characterizes
 the spatial extent of the $i$-th pollution input.
 
@@ -335,9 +341,15 @@ Consequently, the source term satisfies the required units:
 	[S_i]=\mathrm{g/(m^3\,s)}.
 \]
 
-The Gaussian distribution is normalized over the lake
-domain so that its integral corresponds to the prescribed
-phosphorus mass input rate.
+For simplicity, all pollution sources are assigned the
+same spatial extent:
+\begin{equation}
+	\boxed{\sigma_i = 5\,\mathrm{m},
+	\qquad i=1,\ldots,N.}
+\end{equation}
+
+This corresponds to an idealized localized discharge,
+with a characteristic width of around $10\,\mathrm{m}$.
 
 The input phosphorus concentration is fixed at
 \begin{equation}
@@ -443,6 +455,185 @@ the initial simulations:
 		k_{\mathrm{ads}}=5.8\times10^{-7}\,\mathrm{s^{-1}}.
 	}
 \end{equation}
+
+\subsection{Effective horizontal diffusion coefficient}
+\label{subsec:diffusion_coef}
+
+The effective horizontal diffusion coefficient $D$ represents
+the spreading of dissolved phosphorus due to unresolved
+turbulent mixing and small-scale horizontal dispersion.
+Unlike molecular diffusion, which is negligible at the
+scale of a lake, horizontal dispersion is mainly driven
+by turbulent motions and variations in the horizontal
+velocity field.
+
+The value of $D$ is not universal, as it depends on the
+spatial scale of the mixing process. Peeters and Hofmann
+(2015) investigated horizontal dispersion in Lake Constance
+using drifter experiments and found that the dispersion
+coefficient increased with the length scale of the
+drifter distribution. Their results indicate values
+between approximately $0.01$ and $0.03\ \mathrm{m^2\,s^{-1}}$
+at a length scale of $100$ m, increasing to
+$0.1$--$0.7\ \mathrm{m^2\,s^{-1}}$ at a length scale
+of $1000$ m \cite{PeetersHofmann2015}.
+
+For the present model, a constant and isotropic diffusion
+coefficient is assumed, meaning that horizontal diffusion
+is considered identical in the $x$ and $y$ directions.
+This simplification avoids introducing additional
+parameters and is consistent with the aim of developing
+a first approximation of phosphorus transport.
+
+Based on the range of values reported in the literature,
+the reference value is set to
+\[
+	\boxed{D = 0.1\ \mathrm{m^2\,s^{-1}}}
+\]
+This value is used for the initial simulations. Its
+influence on the predicted phosphorus distribution
+could subsequently be examined through a sensitivity
+analysis, considering values between
+$0.02$ and $0.3\ \mathrm{m^2\,s^{-1}}$.
+
+\subsection{Horizontal velocity field}
+\label{subsec:velocity_field}
+
+The horizontal velocity field $\mathbf{u}(x,y)$ describes
+the movement of water within the lake and determines
+the advective transport of dissolved phosphorus.
+Since water is considered incompressible, its density
+is assumed to remain constant. For a depth-averaged
+model, conservation of water volume is expressed by
+the continuity equation
+\[
+	\frac{\partial h}{\partial t}
+	+\nabla\cdot(h\mathbf{u})=0,
+\]
+where $h$ is the total water depth and $\mathbf{u}$
+is the depth-averaged horizontal velocity field.
+
+In the present model, the lake is assumed to have a
+constant depth of $h=2\ \mathrm{m}$ and a steady water
+level. The continuity equation therefore reduces to
+\[
+	\nabla\cdot\mathbf{u}=0,
+\]
+
+Thus, the horizontal velocity field is assumed to be
+divergence-free, meaning that there is no local
+accumulation or depletion of water within the lake.
+The pollution sources are represented as inputs of
+phosphorus only, and their water discharge is assumed
+to be negligible compared with the volume of the lake.
+
+In shallow lakes, horizontal water currents are influenced
+by several hydrodynamic processes, particularly wind
+forcing. Wind transfers momentum to the water surface,
+generating currents that can produce spatially varying
+flow patterns and large-scale circulation. These
+currents can significantly influence the horizontal
+dispersion of dissolved substances
+\cite{Jozsa2014,PodsetchineSchernewski1999}.
+
+The magnitude of these currents can vary considerably
+depending on wind conditions and lake morphology.
+For instance, Borell L{\"o}vstedt and Bengtsson (2008)
+measured surface currents of approximately
+$1\ \mathrm{cm\,s^{-1}}$ in a shallow lake, associated
+with density-driven circulation under relatively
+low-wind conditions \cite{BorellLovstedtBengtsson2008}.
+By comparison, windstorm-driven lake-wide circulation
+velocities can reach approximately
+$0.1$--$0.2\ \mathrm{m\,s^{-1}}$ \cite{Jozsa2014}.
+
+Consequently, assuming a uniform and constant horizontal
+velocity field is a simplification of the actual lake
+hydrodynamics. In particular, it does not account for
+wind-induced variations in current direction and
+magnitude, nor for the formation of circulation cells.
+A realistic representation of these effects would
+require additional information about wind forcing,
+bathymetry and shoreline geometry, together with a
+more detailed hydrodynamic model.
+
+Nevertheless, the main objective of the present study
+is to investigate how the number and spatial
+distribution of pollution sources affect phosphorus
+dispersion, rather than to reproduce the complete
+circulation of the lake. A simplified horizontal
+velocity field is therefore adopted to represent
+the mean transport of water from the source region
+towards the interior of the lake. Its magnitude is
+assumed constant and is given by the characteristic
+horizontal velocity $U$.
+
+Based on the measurements reported by Borell L{\"o}vstedt
+and Bengtsson (2008), a reference value of
+\[
+	\boxed{U = 0.01\ \mathrm{m\,s^{-1}}}
+\]
+is selected for the initial simulations. This value
+represents a relatively weak horizontal current and
+provides a reasonable first approximation of the
+background water movement in a shallow lake.
+
+The velocity field is expressed as
+\[
+	\mathbf{u}(x,y)=
+	\begin{pmatrix}
+		u_x\\
+		u_y
+	\end{pmatrix}
+	=
+	U
+	\begin{pmatrix}
+		\cos\theta\\
+		\sin\theta
+	\end{pmatrix},
+\]
+where $\theta$ is the angle between the mean flow
+direction and the positive $x$-axis.
+
+The direction of the mean flow is set
+according to the spatial distribution of the
+pollution sources. Since the sources are assumed
+to be located along one side of the lake, the
+representative flow direction is chosen to point
+from the source region towards the interior of
+the lake.
+
+The centre of the source locations is calculated as
+\[
+	\mathbf{x}_s=
+	\frac{1}{N}\sum_{i=1}^{N}
+	\begin{pmatrix}
+		x_i\\
+		y_i
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		x_s\\
+		y_s
+	\end{pmatrix},
+\]
+where $N$ is the number of pollution sources.
+Since all sources have the same discharge rate,
+they are given equal weight.
+
+The flow direction is then chosen to point from
+the centre of the source locations towards the
+centre of the lake, $(x_L,y_L)$. The corresponding
+angle is
+\[
+	\theta =
+	\operatorname{atan2}(y_L-y_s,\;x_L-x_s).
+\]
+
+The resulting velocity field is divergence-free,
+since its two components are constant in space.
+It therefore satisfies the simplified continuity
+equation adopted in this model.
 
 %%%%% CONCLUSION %%%%%
 
