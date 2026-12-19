@@ -372,16 +372,39 @@ with a characteristic width of around $10\,\mathrm{m}$.
 
 The input phosphorus concentration is fixed at
 \begin{equation}
-	C_{\mathrm{in}}
-	=5\times10^{-5}\,\mathrm{g/L}
-	=0.05\,\mathrm{g/m^3}.
+	\boxed{
+		C_{\mathrm{in}}
+		=5\times10^{-5}\,\mathrm{g/L}
+		=0.05\,\mathrm{g/m^3}.
+	}
 \end{equation}
 
-The total pollution flow rate is divided equally among all sources,
-such that each source contributes the same quantity of phosphorus.
-This ensures an equal phosphorus mass input rate from every source,
-allowing the effects of different numbers of pollution inputs to be
-compared while keeping the total pollution input constant.
+The total discharge rate is treated as a model parameter,
+since no specific inflow measurements are available for
+the lake. A broad range of
+\begin{equation}
+	10^{-3}\leq Q_{\mathrm{total}}
+	\leq 10^{-2}\ \mathrm{m^3/s}
+\end{equation}
+is therefore assumed for the simulations.
+
+A reference value within this range is selected as
+\begin{equation}
+	\boxed{
+		Q_{\mathrm{total}}=3\times10^{-3}\,\mathrm{m^3/s}.
+	}
+\end{equation}
+
+The same total discharge is maintained for all
+simulations and divided equally among the sources:
+\begin{equation}
+	Q_i=\frac{Q_{\mathrm{total}}}{N},
+	\qquad i=1,\ldots,N.
+\end{equation}
+This ensures that changes in the concentration
+distribution are primarily due to the number and
+spatial arrangement of the sources, rather than
+changes in the total pollution input.
 
 \subsection{Choice of the phosphorus adsorption model}
 \label{subsec:adsorption_model}
@@ -653,6 +676,28 @@ The resulting velocity field is divergence-free,
 since its two components are constant in space.
 It therefore satisfies the simplified continuity
 equation adopted in this model.
+
+At the lake boundary, the water is assumed not to
+flow through the shoreline. The velocity is therefore
+decomposed into normal and tangential components:
+\[
+	\mathbf{u}
+	=
+	u_n\mathbf{n}
+	+
+	u_\tau\boldsymbol{\tau},
+\]
+where $\mathbf{n}$ and $\boldsymbol{\tau}$ are the
+unit normal and tangent vectors to the boundary,
+respectively. The impermeability condition is
+\[
+	u_n=\mathbf{u}\cdot\mathbf{n}=0
+	\qquad \text{on } \partial\Omega.
+\]
+Thus, the velocity is allowed to have a tangential
+component along the shoreline, but no normal component.
+The velocity field must consequently be adjusted near
+the boundary to satisfy this condition.
 
 \section{Energy Estimate and Stability Analysis}
 \label{sec:energy}
@@ -1167,6 +1212,162 @@ We can therefore conclude, that the energy functional remains
 bounded over time.
 
 \chapter{Numerical Method}
+
+\section{Numerical Method}
+
+\subsection{Summary of Model Parameters and Assumptions}
+
+Before introducing the numerical method, the main parameters and
+assumptions used in the model are summarized below. These values
+define the reference configuration used in the simulations.
+
+The model describes the depth-averaged phosphorus concentration
+$C(x,y,t)$ in a shallow lake. Its governing equation is
+\[
+	\frac{\partial C}{\partial t}
+	+\nabla\cdot(\mathbf{u}C)
+	=
+	\nabla\cdot(D\nabla C)
+	-k_{\mathrm{ads}}C
+	+S(x,y).
+\]
+
+The reference parameter values are listed here:
+
+\begin{table}[htbp]
+	\centering
+	\caption{Reference parameter values used in the model.}
+	\label{tab:model_parameters}
+	\begin{tabular}{lll}
+		\hline
+		Parameter & Symbol & Reference value \\
+		\hline
+		Average lake depth & $h$ & $2\ \mathrm{m}$ \\
+		Input phosphorus concentration & $C_{\mathrm{in}}$
+		& $0.05\ \mathrm{g.m^{-3}}$ \\
+		Total discharge rate & $Q_{\mathrm{total}}$
+		& $3\times10^{-3}\ \mathrm{m^3.s^{-1}}$ \\
+		Gaussian source width & $\sigma_i$
+		& $5\ \mathrm{m}$ \\
+		Horizontal diffusion coefficient & $D$
+		& $0.1\ \mathrm{m^2.s^{-1}}$ \\
+		Adsorption coefficient & $k_{\mathrm{ads}}$
+		& $5.8\times10^{-7}\ \mathrm{s^{-1}}$ \\
+		Characteristic horizontal velocity & $U$
+		& $0.01\ \mathrm{m.s^{-1}}$ \\
+		\hline
+	\end{tabular}
+\end{table}
+
+For $N\in\{1,2,3\}$ sources, the total source term is defined as
+\[
+	S(x,y)=\sum_{i=1}^{N}S_i(x,y),
+\]
+where
+\[
+	S_i(x,y)
+	=
+	\frac{Q_iC_{\mathrm{in}}}{h}
+	\frac{1}{2\pi\sigma_i^2}
+	\exp\left(
+		-\frac{(x-x_i)^2+(y-y_i)^2}{2\sigma_i^2}
+	\right).
+\]
+with $(x_i,y_i)$ denoting the position of source $i$.
+
+The total discharge is kept constant and divided
+equally between the sources:
+\[
+	Q_i=\frac{Q_{\mathrm{total}}}{N},
+	\qquad i=1,\ldots,N.
+\]
+
+The horizontal velocity field is defined as:
+\[
+	\mathbf{u}(x,y)
+	=
+	\begin{pmatrix}
+		u_x\\
+		u_y
+	\end{pmatrix}
+	=
+	U
+	\begin{pmatrix}
+		\cos\theta\\
+		\sin\theta
+	\end{pmatrix}.
+\]
+Flow angle is given by:
+\[
+	\theta
+	=
+	\operatorname{atan2}(y_L-y_s,\;x_L-x_s).
+\]
+Where $(x_L,y_L)$ denotes the centre of the lake, and:
+\[
+	\begin{pmatrix}
+		x_s\\
+		y_s
+	\end{pmatrix}
+	=
+	\frac{1}{N}
+	\sum_{i=1}^{N}
+	\begin{pmatrix}
+		x_i\\
+		y_i
+	\end{pmatrix}.
+\]
+
+Homogeneous Neumann boundary conditions are imposed:
+\[
+	\frac{\partial C}{\partial n}=0
+	\qquad \text{on } \partial\Omega.
+\]
+
+The velocity is decomposed into normal and tangential
+components at the lake boundary:
+\[
+	\mathbf{u}=u_n\mathbf{n}+u_\tau\boldsymbol{\tau},
+	\qquad
+	u_n=\mathbf{u}\cdot\mathbf{n}=0
+	\quad \text{on } \partial\Omega.
+\]
+
+\subsection{Choice of Numerical Method}
+
+The objective of this study is to investigate how phosphorus is
+transported and redistributed throughout a lake, and how this
+distribution changes with the number and spatial arrangement of
+pollution sources. An important requirement for the numerical method
+is therefore to represent the movement of phosphorus between
+different parts of the lake while maintaining a consistent mass balance.
+
+Several numerical methods can be used to solve transport equations,
+including the finite difference method, the finite element method and
+the finite volume method (FVM). For the present model, the finite
+volume method is selected because it is particularly well suited to
+problems involving the transport and conservation of quantities such as mass.
+
+The method divides the lake domain into a finite number of
+computational cells and integrates the governing equation over each
+cell. The transport of phosphorus between neighbouring cells is then
+described through fluxes across their shared boundaries. The amount
+leaving one cell consequently enters the neighbouring cell, provided
+that the same numerical flux is used on both sides. This ensures
+local conservation of phosphorus during numerical transport.
+
+This property is particularly relevant to the present study, since
+the total phosphorus input is kept constant while the number and
+positions of the sources are varied. It allows the resulting
+concentration distributions to be compared while maintaining a
+consistent numerical mass balance. The adsorption and source terms
+can also be incorporated directly into the cell balance.
+
+Furthermore, the finite volume method can be applied to both
+structured and unstructured meshes, making it suitable for
+computational domains with different geometries. It is widely used
+for transport equations and conservation laws in fluid mechanics and
+environmental modelling \cite{EymardGallouetHerbin2000}.
 
 %%%%% CONCLUSION %%%%%
 
