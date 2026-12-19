@@ -96,15 +96,34 @@
 %%%%% INTRODUCTION %%%%%
 
 \chapter*{Introduction}
-\phantomsection
 \addcontentsline{toc}{chapter}{Introduction}
 
-%%%%% STATIC ANALYSIS %%%%%
+The spatial distribution of pollution sources can have an important
+influence on how a pollutant spreads throughout a lake. In
+particular, the concentration patterns produced by several localized
+sources may differ from those produced by a single source, even when
+the total pollutant input is the same. Understanding this
+relationship is the main focus of this study.
 
-\chapter{}
-\phantomsection
+The aim is to investigate how the number and spatial arrangement of
+pollution sources affect the distribution of a pollutant in a shallow
+lake. This is done using a simplified two-dimensional, depth-averaged
+transport model. Phosphorus is chosen as the modelled substance, but
+the governing equation describes general transport processes and
+could be adapted to other dissolved pollutants with relatively few changes.
 
-\section{Justification of the Two-Dimensional Approximation}
+The model accounts for horizontal advection, diffusion and a
+first-order retention term. Pollution inputs are represented by
+localized Gaussian source distributions. By varying the number and
+positions of the sources while keeping the total pollutant input
+constant, the resulting concentration distributions can be compared
+under consistent conditions.
+
+%%%%% CHAPTER 1 %%%%%
+
+\chapter{Model Formulation and Energy Analysis}
+
+\section{Justification for a Two-Dimensional Approximation}
 \label{sec:lake_geometry}
 
 \subsection{Physical justification for a two-dimensional model}
@@ -635,10 +654,523 @@ since its two components are constant in space.
 It therefore satisfies the simplified continuity
 equation adopted in this model.
 
+\section{Energy Estimate and Stability Analysis}
+\label{sec:energy}
+
+For the phosphorus transport model, we define the following
+energy functional:
+
+\[
+	E(t)=\frac{1}{2}\int_\Omega C(x,y,t)^2\,dxdy,
+\]
+
+where $\Omega$ denotes the horizontal domain of the lake.
+
+\subsection{Derivation of the energy equation}
+
+Recall the governing equation:
+
+\[
+	\frac{\partial C}{\partial t} +\nabla\cdot(\mathbf{u}C) =
+	\nabla\cdot(D\nabla C) -k_{\mathrm{ads}}C+S.
+\]
+
+To obtain an equation for the energy functional, we multiply
+both sides of the governing equation by the concentration
+$C$ and integrate over the lake domain:
+
+\[
+	\int_\Omega C\frac{\partial C}{\partial t}\,dxdy
+	+\int_\Omega C\nabla\cdot(\mathbf{u}C)\,dxdy\
+	=\int_\Omega C\nabla\cdot(D\nabla C)\,dxdy
+	-k_{\mathrm{ads}}\int_\Omega C^2\,dxdy
+	+\int_\Omega SC\,dxdy.
+\]
+
+This choice of multiplication by $C$ is useful because the
+first term can be written as the time derivative of the
+energy functional. Using the chain rule,
+
+\[
+	C\frac{\partial C}{\partial t}
+	=
+	\frac{1}{2}\frac{\partial C^2}{\partial t}.
+\]
+
+Consequently,
+
+\[
+	\int_\Omega C\frac{\partial C}{\partial t}\,dxdy
+	= \frac{1}{2}\int_\Omega
+	\frac{\partial C^2}{\partial t}\,dxdy\\
+	= \frac{d}{dt}
+	\left(\frac{1}{2}\int_\Omega C^2\,dxdy\right)\\
+	=\frac{dE}{dt}.
+\]
+
+We can therefore rewrite the integrated governing equation
+as
+
+\[
+	\frac{dE}{dt}
+	+\int_\Omega C\nabla\cdot(\mathbf{u}C)\,dxdy\\
+	= \int_\Omega C\nabla\cdot(D\nabla C)\,dxdy\\
+	-k_{\mathrm{ads}}\int_\Omega C^2\,dxdy
+	+\int_\Omega SC\,dxdy.
+\]
+
+We now examine the advection and diffusion terms separately.
+
+\paragraph{Advection term} \
+
+The advection term describes the transport of phosphorus
+by the horizontal water velocity. To simplify it, we use
+the product rule for the divergence operator:
+
+\[
+	C\nabla\cdot(\mathbf{u}C)
+	=
+	\nabla\cdot\left(\frac{1}{2}C^2\mathbf{u}\right)
+	+\frac{1}{2}C^2\nabla\cdot\mathbf{u}.
+\]
+
+Integrating over the lake domain and applying the divergence
+theorem gives
+
+\[
+	\int_\Omega C\nabla\cdot(\mathbf{u}C)\,dxdy
+	={}
+	\frac{1}{2}\int_{\partial\Omega}
+	C^2\mathbf{u}\cdot\mathbf{n}\,ds\\
+	+\frac{1}{2}\int_\Omega
+	C^2\nabla\cdot\mathbf{u}\,dxdy,
+\]
+
+where $\mathbf{n}$ denotes the outward unit normal vector
+to the lake boundary.
+
+For the velocity field considered in this model, we assume
+that the flow is divergence-free, as established in
+Section~\ref{subsec:velocity_field}.
+
+\[
+	\nabla\cdot\mathbf{u}=0.
+\]
+
+The second integral therefore vanishes, leaving
+
+\[
+	\int_\Omega C\nabla\cdot(\mathbf{u}C)\,dxdy
+	=
+	\frac{1}{2}\int_{\partial\Omega}
+	C^2\mathbf{u}\cdot\mathbf{n}\,ds.
+\]
+
+The remaining boundary integral represents the contribution
+of advective transport across the shoreline.
+
+\paragraph{Diffusion term} \
+
+The diffusion term describes the spreading of phosphorus
+due to unresolved horizontal mixing. We use the product
+rule in the form
+
+\[
+	C\nabla\cdot(D\nabla C)
+	=
+	\nabla\cdot(DC\nabla C)
+	-D|\nabla C|^2,
+\]
+
+where $D$ is assumed to be constant in space.
+
+Integrating over the lake domain and applying the divergence
+theorem gives
+
+\[
+	\int_\Omega C\nabla\cdot(D\nabla C)\,dxdy
+	={}
+	\int_{\partial\Omega}
+	DC\nabla C\cdot\mathbf{n}\,ds\\
+	-D\int_\Omega|\nabla C|^2\,dxdy.
+\]
+
+The boundary integral can be expressed using the normal
+derivative of the concentration:
+
+\[
+	\nabla C\cdot\mathbf{n}
+	=
+	\frac{\partial C}{\partial n}.
+\]
+
+As discussed in the model formulation, homogeneous
+Neumann boundary conditions are imposed:
+
+\[
+	\frac{\partial C}{\partial n}=0
+	\qquad\text{on }\partial\Omega.
+\]
+
+This condition means that there is no diffusive phosphorus
+flux through the shoreline. The boundary integral therefore
+vanishes, and the diffusion contribution becomes
+
+\[
+	\int_\Omega C\nabla\cdot(D\nabla C)\,dxdy
+	=
+	-D\int_\Omega|\nabla C|^2\,dxdy.
+\]
+
+Since $D>0$ and $|\nabla C|^2$ is non-negative, this
+contribution is always non-positive. Thus, diffusion
+reduces the energy associated with spatial variations
+in concentration.
+
+\subsection{Resulting energy estimate}
+
+Combining the expressions obtained above gives
+
+\[
+	\frac{dE}{dt}
+	={}
+	-\frac{1}{2}\int_{\partial\Omega}
+	C^2\mathbf{u}\cdot\mathbf{n}\,ds\\
+	-D\int_\Omega|\nabla C|^2\,dxdy\\
+	-k_{\mathrm{ads}}\int_\Omega C^2\,dxdy\\
+	+\int_\Omega SC\,dxdy.
+\]
+
+This expression describes how the different processes
+in the model influence the energy functional.
+
+For a closed lake, the water velocity must also have
+no normal component at the shoreline:
+
+\[
+	\boxed{
+		\mathbf{u}\cdot\mathbf{n}=0
+		\qquad\text{on }\partial\Omega.
+	}
+\]
+
+This condition prevents advective transport across the
+lake boundary. Together with the homogeneous Neumann
+condition, it ensures that neither advection nor diffusion
+carries phosphorus out of the lake. The energy equation
+then simplifies to
+
+\[
+	\boxed{
+		\frac{dE}{dt}
+		={}
+		-D\int_\Omega|\nabla C|^2\,dxdy\\
+		-k_{\mathrm{ads}}\int_\Omega C^2\,dxdy
+		+\int_\Omega SC\,dxdy.
+	}
+\]
+
+The three remaining terms have straightforward
+interpretations:
+
+\begin{itemize}
+	\item \textbf{Diffusion:} The term involving $D$ is
+		non-positive. Diffusion therefore reduces spatial
+		concentration gradients and tends to smooth out
+		differences in concentration across the lake.
+
+	\item \textbf{Adsorption:} Since
+		$k_{\mathrm{ads}}>0$, the adsorption term is also
+		non-positive. It represents the reduction in
+		concentration due to phosphorus retention.
+
+	\item \textbf{Pollution sources:} The source term
+		can be positive and contributes to an increase in
+		the energy functional. Its magnitude depends on
+		both the source distribution and the local
+		concentration.
+\end{itemize}
+
+\subsection{Implications for Stability}
+
+The first two terms of the equation represent the removal of concentration
+energy through diffusion and adsorption, respectively.
+The final term represents the contribution of the pollution
+sources. The balance between these contributions determines
+how the energy functional evolves over time.
+
+When pollution sources are active, the source term can
+counteract the reduction in energy caused by diffusion
+and adsorption. In particular, the energy functional
+increases whenever
+
+\[
+	\boxed{
+		\int_\Omega SC\,dx\,dy
+		>
+		D\int_\Omega|\nabla C|^2\,dx\,dy
+		+
+		k_{\mathrm{ads}}\int_\Omega C^2\,dx\,dy.
+	}
+\]
+
+This condition expresses a balance between the energy
+introduced by the pollution sources and the energy
+dissipated by the transport processes. If the source
+contribution exceeds the combined effects of diffusion
+and adsorption, the energy increases. Conversely, if
+the dissipative terms are larger, the energy decreases.
+
+\subsubsection{Boundedness of the energy functional}
+
+Using the Cauchy--Schwarz inequality, the source
+contribution satisfies
+
+\[
+	\int_\Omega SC\,dx\,dy
+	\leq
+	\left(\int_\Omega S^2\,dx\,dy\right)^{1/2}
+	\left(\int_\Omega C^2\,dx\,dy\right)^{1/2}.
+\]
+
+Since $\int_\Omega C^2\,dx\,dy=2E(t)$, this becomes
+
+\[
+	\int_\Omega SC\,dx\,dy
+	\leq
+	\sqrt{2E(t)}\,\|S\|_{L^2(\Omega)}.
+\]
+
+Here, $\|S\|_{L^2(\Omega)}$ denotes the $L^2$-norm
+of the source term over the lake domain, defined as
+
+\[
+	\|S\|_{L^2(\Omega)}
+	=
+	\left(
+		\int_\Omega S(x,y,t)^2\,dx\,dy
+	\right)^{1/2}.
+\]
+
+It provides a measure of the overall magnitude of the
+pollution source distribution across the lake.
+
+Young's inequality states that, for any two non-negative
+numbers $a$ and $b$, and any $\varepsilon>0$,
+
+\[
+	ab\leq
+	\frac{\varepsilon}{2}a^2
+	+
+	\frac{1}{2\varepsilon}b^2.
+\]
+
+We apply this inequality by choosing
+
+\[
+	a=\sqrt{2E(t)},
+	\qquad
+	b=\|S\|_{L^2(\Omega)}.
+\]
+
+Substituting these expressions into Young's inequality
+gives
+
+\[
+	\sqrt{2E(t)}\,\|S\|_{L^2(\Omega)}
+	\leq
+	\frac{\varepsilon}{2}
+	\left(\sqrt{2E(t)}\right)^2
+	+
+	\frac{1}{2\varepsilon}
+	\|S\|_{L^2(\Omega)}^2\\
+	=
+	\varepsilon E(t)
+	+
+	\frac{\|S\|_{L^2(\Omega)}^2}{2\varepsilon}.
+\]
+
+Choosing $\varepsilon=k_{\mathrm{ads}}$ yields
+
+\[
+	\int_\Omega SC\,dx\,dy
+	\leq
+	k_{\mathrm{ads}}E(t)
+	+
+	\frac{\|S\|_{L^2(\Omega)}^2}
+	{2k_{\mathrm{ads}}}.
+\]
+
+This choice is useful because the energy equation
+already contains the negative adsorption term
+
+\[
+	-k_{\mathrm{ads}}\int_\Omega C^2\,dx\,dy
+	=
+	-2k_{\mathrm{ads}}E(t).
+\]
+
+The first term on the right-hand side of the Young's
+inequality estimate can therefore be combined with
+the adsorption term, leaving a negative contribution
+proportional to $E(t)$.
+
+Substituting the estimate into the energy equation gives
+
+\[
+	\frac{dE}{dt}
+	\leq
+	-D\int_\Omega|\nabla C|^2\,dx\,dy
+	-k_{\mathrm{ads}}E(t)
+	+\frac{\|S\|_{L^2(\Omega)}^2}
+	{2k_{\mathrm{ads}}}.
+\]
+
+Since the diffusion term is non-positive, it can be
+omitted to obtain a simpler upper bound:
+
+\[
+	\boxed{
+		\frac{dE}{dt}
+		\leq
+		-k_{\mathrm{ads}}E(t)
+		+
+		\frac{\|S\|_{L^2(\Omega)}^2}
+		{2k_{\mathrm{ads}}}.
+	}
+\]
+
+In the present model, the pollution sources have fixed
+positions, discharge rates and spatial distributions.
+Consequently, the source term is constant in time and
+its $L^2$-norm is bounded. More generally, we assume
+that there exists a constant $S_{\max}$ such that
+
+\[
+	\|S\|_{L^2(\Omega)}
+	\leq S_{\max}
+	\qquad \forall t\geq 0.
+\]
+
+This assumption allows us to write
+
+\[
+	\frac{dE}{dt}
+	+k_{\mathrm{ads}}E(t)
+	\leq
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}}.
+\]
+
+We now multiply every term by the positive exponential factor
+$e^{k_{\mathrm{ads}}t}$. This gives
+\[
+	e^{k_{\mathrm{ads}}t}\frac{dE}{dt}
+	+
+	k_{\mathrm{ads}}e^{k_{\mathrm{ads}}t}E(t)
+	\leq
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}}
+	e^{k_{\mathrm{ads}}t}.
+\]
+
+The reason for choosing this factor is that the left-hand
+side can be written as the derivative of a product.
+Indeed, applying the product rule gives
+\[
+	\frac{d}{dt}
+	\left(e^{k_{\mathrm{ads}}t}E(t)\right)
+	=
+	k_{\mathrm{ads}}e^{k_{\mathrm{ads}}t}E(t)
+	+
+	e^{k_{\mathrm{ads}}t}\frac{dE}{dt}.
+\]
+Therefore, the inequality becomes
+\[
+	\frac{d}{dt}
+	\left(e^{k_{\mathrm{ads}}t}E(t)\right)
+	\leq
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}}
+	e^{k_{\mathrm{ads}}t}.
+\]
+
+We next integrate both sides with respect to time, from
+$0$ to the final time $T$:
+\[
+	\int_0^T
+	\frac{d}{dt}
+	\left(e^{k_{\mathrm{ads}}t}E(t)\right)
+	\,dt
+	\leq
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}}
+	\int_0^T e^{k_{\mathrm{ads}}t}\,dt.
+\]
+
+Using the fundamental theorem of calculus, the left-hand
+integral becomes
+\[
+	\left[
+		e^{k_{\mathrm{ads}}t}E(t)
+	\right]_0^T
+	=
+	e^{k_{\mathrm{ads}}t}E(T)-E(0),
+\]
+
+The integral on the right-hand side is evaluated as
+\[
+	\int_0^T e^{k_{\mathrm{ads}}t}\,dt
+	=
+	\left[
+		\frac{1}{k_{\mathrm{ads}}}
+		e^{k_{\mathrm{ads}}t}
+	\right]_0^T
+	=
+	\frac{e^{k_{\mathrm{ads}}T}-1}
+	{k_{\mathrm{ads}}}.
+\]
+
+Combining these results gives
+\[
+	e^{k_{\mathrm{ads}}T}E(T)-E(0)
+	\leq
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}^2}
+	\left(e^{k_{\mathrm{ads}}T}-1\right).
+\]
+
+Thus, we obtain the bound
+\[
+	\boxed{
+		E(t)
+		\leq
+		E(0)e^{-k_{\mathrm{ads}}t}
+		+
+		\frac{S_{\max}^2}{2k_{\mathrm{ads}}^2}
+		\left(1-e^{-k_{\mathrm{ads}}t}\right).
+	}
+\]
+
+Although the pollution sources can increase the energy,
+their contribution is limited by the adsorption term.
+In particular, the upper bound approaches the finite
+value
+\[
+	\lim_{t\to\infty}
+	\left[
+		E(0)e^{-k_{\mathrm{ads}}t}
+		+
+		\frac{S_{\max}^2}{2k_{\mathrm{ads}}^2}
+		\left(1-e^{-k_{\mathrm{ads}}t}\right)
+	\right]
+	=
+	\frac{S_{\max}^2}{2k_{\mathrm{ads}}^2}.
+\]
+
+We can therefore conclude, that the energy functional remains
+bounded over time.
+
+\chapter{Numerical Method}
+
 %%%%% CONCLUSION %%%%%
 
 \chapter*{Conclusion}
-\phantomsection
 \addcontentsline{toc}{chapter}{Conclusion}
 
 %%%%% BIBLIOGRAPHY %%%%%
