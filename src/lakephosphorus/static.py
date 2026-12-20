@@ -476,19 +476,19 @@ def parse_arguments():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  lake_static --all --output-dir results
+  lake-static --all --output-dir results
       Run all three simulations and save results in results/.
 
-  lake_static --case 1 --output-dir results
+  lake-static --case 1 --output-dir results
       Run only the one-source configuration.
 
-  lake_static --all --output-dir results --plot
+  lake-static --all --output-dir results --plot
       Run all simulations and display the concentration plots.
 
-  lake_static --all --output-dir results --save-plot
+  lake-static --all --output-dir results --save-plot
       Run all simulations and export a PNG figure.
 
-  lake_static --all --output-dir results --plot --save-plot
+  lake-static --all --output-dir results --plot --save-plot
       Run all simulations, display plots and export the PNG.
 
 Output:

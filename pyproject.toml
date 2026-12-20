@@ -6,7 +6,9 @@ requires-python = ">= 3.11"
 version = "0.1.0"
 
 [project.scripts]
-lake_static = "lakephosphorus.static:main"
+lake-static = "lakephosphorus.static:main"
+lake-dynamic = "lakephosphorus.dynamic:main"
+lake-animate = "lakephosphorus.plot_dynamic:main"
 
 [build-system]
 build-backend = "hatchling.build"
@@ -25,3 +27,4 @@ lakephosphorus = { path = ".", editable = true }
 numpy = ">=2.5.5,<3"
 scipy = ">=1.18.1,<2"
 matplotlib = ">=3.11.2,<4"
+ffmpeg = ">=9.1.0,<10"

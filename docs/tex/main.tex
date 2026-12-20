@@ -22,6 +22,8 @@
 \usepackage{caption}
 \usepackage{tabularx}
 \usepackage{array}
+% \usepackage{animate}
+\usepackage{subcaption}
 
 % Bibliography
 \usepackage[
@@ -41,6 +43,9 @@
 	pdfstartview=FitH
 ]{hyperref}
 \usepackage[nameinlink,noabbrev]{cleveref}
+
+% Code
+\usepackage{listings}
 
 %%%%% FORMATTING %%%%%
 
@@ -624,8 +629,8 @@ Using the reference parameters gives:
 \]
 
 These estimates provide a broad range of plausible velocity
-magnitudes, from approximately \boxed{\(10^{-6}\) to
-\(10^{-2}\ \mathrm{m\,s^{-1}}\)}. Since the estimates differ by
+magnitudes, from approximately \boxed{10^{-6}\text{ to
+}10^{-2}\ \mathrm{m\,s^{-1}}}. Since the estimates differ by
 several orders of magnitude, their geometric mean is selected as the
 reference velocity:
 
@@ -1551,10 +1556,837 @@ The static equation is solved separately for each source
 configuration, with (N=1,2,3). The total discharge rate remains
 constant and is divided equally between the sources. All other model
 parameters and boundary conditions are kept unchanged.
+
+\subsection{Implementation of the Static Simulations}
+
+The circular lake domain is discretised into a collection
+of computational cells. The concentration is represented
+by its cell-centred value, and the governing equation is
+integrated over each cell. Diffusive and advective transport
+between neighbouring cells is represented through numerical
+fluxes across shared cell faces.
+
+The resulting discretised steady-state equation can be
+written in matrix form as
+\[
+	\mathbf{A}\mathbf{C}=\mathbf{b},
+\]
+where $\mathbf{C}$ contains the unknown phosphorus
+concentrations in all computational cells. The matrix
+$\mathbf{A}$ represents the discretised diffusion,
+advection and adsorption contributions, while $\mathbf{b}$
+contains the integrated phosphorus source terms.
+
+The system is solved using a sparse linear solver, since
+each computational cell interacts primarily with its
+neighbouring cells. This produces a sparse matrix and
+avoids the computational cost associated with storing
+and solving a dense system.
+
+A single Cartesian computational mesh is generated and reused for
+all three source configurations. The lake domain is represented by
+a circular region within this regular grid, retaining cells whose
+centres lie inside the lake boundary. This results in a uniform
+spatial discretisation, with square cells of equal area and
+consistent face dimensions.
+
+\paragraph{Simulation execution} \
+
+The static solver is implemented as a command-line
+program, allowing individual source configurations or
+all three configurations to be calculated without
+modifying the source code.
+
+The program uses the Python \texttt{argparse} module
+to process command-line arguments. Two mutually
+exclusive options determine which simulations are
+executed:
+\begin{itemize}
+	\item \texttt{--all}: runs all three configurations,
+		corresponding to $N=1,2,3$.
+	\item \texttt{--case N}: runs only the configuration
+		containing $N$ pollution sources.
+\end{itemize}
+
+An output directory must also be specified using
+\texttt{--output-dir}. This directory is created
+automatically if it does not already exist.
+
+For example, the following command executes all three
+static simulations:
+\begin{lstlisting}[language=bash]
+lake-static --all --output-dir results
+\end{lstlisting}
+
+Alternatively, an individual configuration can be
+calculated using:
+\begin{lstlisting}[language=bash]
+lake-static --case 2 --output-dir results
+\end{lstlisting}
+
+\paragraph{Storage of numerical results}
+
+The numerical results are exported as compressed NumPy
+files using the \texttt{np.savez\_compressed} function.
+
+In addition to the calculated concentration field, the
+files contain the spatial coordinates of the cell centres,
+the pollution source positions and the lake radius.
+In particular, the concentration and cell-coordinate
+arrays are stored as:
+\begin{lstlisting}[language=Python]
+np.savez_compressed(
+    filename,
+    cell_x=cell_x,
+    cell_y=cell_y,
+    concentration=concentration,
+    source_positions=source_positions,
+    lake_radius=LAKE_RADIUS
+)
+\end{lstlisting}
+
+Storing the numerical solution as such allows the data to be loaded
+directly by the subsequent dynamic solver, allowing the static
+concentration distributions to be used as initial
+conditions.
+
+This provides a consistent interface between the static
+and dynamic stages of the numerical study.
+
+\paragraph{Visualisation and output options} \
+
+Visualisation code is written separately, in \texttt{static\_plot.py}.
+Separating the plotting functionality from the numerical solver
+avoids unnecessary repetition of computational work when modifying
+the presentation of the results.
+
+The plotting function accepts the source configurations
+to be displayed and the directory containing the
+corresponding numerical output files. It automatically
+adjusts the number of subplots according to the selected
+configurations.
+
+A logarithmic colour scale is used to represent the
+concentration distributions. This makes it possible
+to distinguish both relatively high and low
+concentrations within the same spatial domain. A shared
+colour scale is maintained across the displayed
+configurations to facilitate comparison.
+
+Visualisation can be requested directly from the
+command line using the optional \texttt{--plot} and
+\texttt{--save-plot} arguments. For example:
+\begin{lstlisting}[language=bash]
+lake-static --all --output-dir results --plot --save-plot
+\end{lstlisting}
+
+The \texttt{--plot} option displays the resulting
+concentration distributions interactively, whereas
+\texttt{--save-plot} exports the figure as a PNG file
+in the specified output directory. Both options can
+also be used independently.
+
+The resulting directory structure is:
+\begin{lstlisting}
+results/
+|-- static_N1.npz
+|-- static_N2.npz
+|-- static_N3.npz
+|-- static_concentration.png
+\end{lstlisting}
+
+\subsection{Static simulation results}
+
+The static simulations are first examined using the
+reference values from Table~\ref{tab:model_parameters}
+
+The resulting steady-state phosphorus concentration
+distributions for one, two and three pollution sources
+are presented in Figure~\ref{fig:static_reference}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]
+	{static_concentration.png}
+	\caption{Steady-state phosphorus concentration
+		distributions for one, two and three pollution
+		sources using the reference velocity
+		$U=1\times10^{-4}\ \mathrm{m\,s^{-1}}$.
+		Red crosses indicate the pollution source locations.
+		A common logarithmic colour scale is used for
+	all three configurations.}
+	\label{fig:static_reference}
+\end{figure} \
+
+For all three configurations, the concentration
+distribution is influenced by both the location of
+the pollution sources and the direction of the
+background water movement. The concentration is
+generally higher in the vicinity of the source region
+and decreases towards the opposite side of the lake.
+
+As the number of sources increases, the phosphorus
+input is distributed across a larger portion of the
+shoreline. However, since the total discharge remains
+constant, the maximum value reached by the concentration is lower.
+
+\paragraph{Influence of Horizontal Velocity} \
+
+Horizontal velocity magnitude was noted to have significant impact on
+results and was investigated by repeating the static simulations with
+different values of $U$, while keeping the remaining model parameters unchanged.
+
+As the velocity increases, advective transport
+becomes progressively more significant relative
+to diffusion and adsorption. This can be understood
+by comparing the characteristic advective and
+adsorption timescales:
+\[
+	t_{\mathrm{adv}}=\frac{R}{U},
+	\qquad
+	t_{\mathrm{ads}}=\frac{1}{k_{\mathrm{ads}}}.
+\]
+
+For the reference adsorption coefficient,
+the adsorption timescale is approximately
+\[
+	t_{\mathrm{ads}}
+	=\frac{1}{5.8\times10^{-7}}
+	\approx 20\ \mathrm{days}.
+\]
+
+When the velocity approaches
+$3\times10^{-4}\ \mathrm{m\,s^{-1}}$,
+the characteristic advective timescale becomes
+comparable to the adsorption timescale:
+\[
+	t_{\mathrm{adv}}
+	\approx
+	\frac{798}{3\times10^{-4}}
+	\approx 30.8\ \mathrm{days}.
+\]
+
+Beyond this velocity range, the numerical results
+show a more pronounced downstream transport of
+phosphorus. Rather than remaining concentrated
+primarily around the source region, phosphorus is
+transported towards the opposite side of the lake,
+where elevated concentrations develop near the
+downstream boundary.
+
+This behaviour indicates that advective transport
+is becoming increasingly dominant relative to
+adsorption. Since the lake boundary is impermeable,
+phosphorus cannot leave the computational domain
+and consequently accumulates in the downstream
+region.
+
+Figure~\ref{fig:high_velocity} illustrates the
+concentration distribution obtained at a higher
+velocity, where this downstream accumulation
+becomes apparent.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]
+	{static_high_velocity.png}
+	\caption{Steady-state phosphorus concentration
+		distribution at an increased horizontal velocity
+		of $U=4\times10^{-4}\ \mathrm{m\,s^{-1}}$.
+		The concentration is transported towards the
+	downstream shoreline, where accumulation occurs.}
+	\label{fig:high_velocity}
+\end{figure}
+
+The results therefore suggest that the choice of
+horizontal velocity has a substantial influence
+on the predicted phosphorus distribution. In
+particular, increasing the velocity beyond
+approximately $3\times10^{-4}\ \mathrm{m\,s^{-1}}$
+produces a noticeable change in the balance between
+advective transport and adsorption.
+
+\section{Dynamic Analysis}
+
+\subsection{Dynamic Reasoning}
+
+\subsubsection{Initial Condition and Time Discretisation}
+
+For each dynamic simulation, the initial concentration field is
+loaded from a previously computed static solution, thus reusing the
+same Cartesian mesh.
+
+The time domain is divided into discrete steps of duration $\Delta
+t$. We use the Backward Euler method to approximate the time derivative:
+\begin{equation}
+	\frac{\partial C}{\partial t}
+	\approx
+	\frac{C^{n+1}-C^n}{\Delta t},
+\end{equation}
+where $C^n$ and $C^{n+1}$ denote the concentration fields at
+consecutive time steps. Applying this approximation gives
+\begin{equation}
+	\frac{C^{n+1}-C^n}{\Delta t}
+	+ \nabla\cdot(\mathbf{u}C^{n+1})
+	=
+	\nabla\cdot(D\nabla C^{n+1})
+	- k_{\mathrm{ads}}C^{n+1}
+	+ S.
+\end{equation}
+
+Rearranging, we obtain
+\begin{equation}
+	C^{n+1}
+	- \Delta t \left[
+		\nabla\cdot(D\nabla C^{n+1})
+		- \nabla\cdot(\mathbf{u}C^{n+1})
+		- k_{\mathrm{ads}}C^{n+1}
+	\right]
+	=
+	C^n + \Delta t S.
+\end{equation}
+
+This implicit formulation evaluates the transport and adsorption
+terms using the concentration at the new time level. Although this
+requires solving a linear system at every time step, it offers
+improved numerical stability compared with an explicit scheme,
+particularly when diffusion imposes restrictive time-step conditions.
+
+\subsubsection{Spatial Discretisation and Matrix Formulation}
+
+As in the static model, we use a finite-volume method to discretise
+the lake into individual cells. Integrating the governing equation
+over each cell converts the spatial derivatives into fluxes across
+the cell faces.
+
+The discretised system can be written in matrix form as
+\begin{equation}
+	\frac{\mathrm{d}\mathbf{C}}{\mathrm{d}t}
+	=
+	\mathbf{L}\mathbf{C}+\mathbf{S},
+\end{equation}
+where $\mathbf{C}$ is the vector of cell concentrations, $\mathbf{L}$
+is the spatial operator incorporating advection, diffusion and
+adsorption, and $\mathbf{S}$ is the discretised source term.
+
+Applying Backward Euler gives
+\begin{equation}
+	\left(\mathbf{I}-\Delta t\,\mathbf{L}\right)
+	\mathbf{C}^{n+1}
+	=
+	\mathbf{C}^{n}+\Delta t\,\mathbf{S},
+\end{equation}
+where $\mathbf{I}$ is the identity matrix. This is a sparse linear
+system because each cell interacts only with its immediate
+neighbours. The $\left(\mathbf{I}-\Delta t\,\mathbf{L}\right)$ matrix
+is constant throughout a simulation, since the velocity, diffusion
+coefficient, adsorption rate and mesh remain fixed. We can therefore
+factorise the matrix once at the beginning of the simulation and
+reuse that factorisation at every subsequent time step.
+
+The advective transport term is discretised using a first-order
+upwind flux approximation. If the flow is directed from cell $i$
+towards cell $j$, the concentration in cell $i$ is used; conversely,
+if the flow is directed from cell $j$ towards cell $i$, the
+concentration in cell $j$ is used. \\
+Defining
+\begin{equation}
+	q_{ij}=(\mathbf{u}\cdot\mathbf{n}_{ij})A_{ij},
+\end{equation}
+where $\mathbf{n}_{ij}$ is the outward unit normal from cell $i$
+towards cell $j$ and $A_{ij}$ is the shared face length. The upwind
+flux is given by
+\begin{equation}
+	F_{ij}^{\mathrm{adv}} =
+	\begin{cases}
+		q_{ij}C_i, & q_{ij}\geq 0,\\
+		q_{ij}C_j, & q_{ij}<0.
+	\end{cases}
+\end{equation}
+
+The diffusive term is discretised using central differences between
+neighbouring cell concentrations. For two neighbouring cells $i$ and
+$j$, the diffusive flux can be expressed as
+\begin{equation}
+	F_{ij}^{\mathrm{diff}}
+	=
+	-D A_{ij}
+	\frac{C_j-C_i}{\ell_{ij}},
+\end{equation}
+where $\ell_{ij}$ is the distance between the cell centres.
+
+Finally, adsorption is represented as a negative diagonal term,
+$-k_{\mathrm{ads}}$, acting as a
+local sink and progressively reducing the concentration throughout
+the lake.
+
+Combining the advective and diffusive fluxes with the adsorption
+term gives the following matrix coefficients:
+\begin{equation}
+	L_{ij} =
+	\begin{cases}
+		\displaystyle
+		\frac{1}{A_i}
+		\left(
+			\frac{D A_{ij}}{\ell_{ij}}
+			-\min(q_{ij},0)
+		\right),
+		& j\in\mathcal{N}(i),\\[12pt]
+		\displaystyle
+		-\frac{1}{A_i}
+		\sum_{j\in\mathcal{N}(i)}
+		\left(
+			\frac{D A_{ij}}{\ell_{ij}}
+			+\max(q_{ij},0)
+		\right)
+		-k_{\mathrm{ads}},
+		& i=j,\\[12pt]
+		0, & \text{otherwise}.
+	\end{cases}
+\end{equation}
+where $\mathcal{N}(i)$ denotes the set of cells sharing a face
+with cell $i$.
+
+Consequently, the spatial operator is sparse and has the general
+structure
+\begin{equation}
+	\mathbf{L} =
+	\begin{pmatrix}
+		L_{11} & L_{12} & 0 & \cdots & 0\\
+		L_{21} & L_{22} & L_{23} & \ddots & \vdots\\
+		0 & L_{32} & L_{33} & \ddots & 0\\
+		\vdots & \ddots & \ddots & \ddots & L_{m-1,m}\\
+		0 & \cdots & 0 & L_{m,m-1} & L_{mm}
+	\end{pmatrix},
+\end{equation}
+
+At the lake boundary, cells may have fewer neighbouring cells than
+those in the interior of the domain. The set $\mathcal{N}(i)$
+therefore includes only cells sharing an internal face with cell
+$i$. Faces lying on the shoreline are assigned zero advective and
+diffusive flux, consistent with the no-normal-flux boundary
+condition. Consequently, these boundary faces do not contribute
+to the corresponding matrix coefficients, and the summations
+automatically account for the reduced number of neighbours.
+
+\subsection{Implementation of the Dynamic Simulations}
+
+The initial phosphorus concentration is obtained by loading a
+previously calculated static solution from a compressed NumPy file.
+
+As in the static simulations, the system is represented
+by a sparse matrix because each computational cell
+interacts primarily with its neighbouring cells. At the
+lake boundary, advective and diffusive fluxes are set
+to zero, consistent with the no-normal-flux boundary
+condition.
+
+\paragraph{Simulation execution} \
+
+The dynamic solver is implemented as a command-line
+program, allowing a dynamic simulation to be run for
+a specified number of pollution sources.
+
+The program uses the Python \texttt{argparse} module
+to process command-line arguments. Three arguments
+control the simulation:
+\begin{itemize}
+	\item \texttt{--initial-state FILE}: specifies the
+		static simulation file used to initialise the
+		dynamic concentration field.
+	\item \texttt{--case N}: specifies the number of
+		pollution sources in the dynamic simulation.
+	\item \texttt{--output-dir PATH}: specifies the
+		directory in which the dynamic results are stored.
+\end{itemize}
+
+The initial source configuration and the dynamic source
+configuration are specified independently. Consequently,
+the number and positions of sources in the dynamic
+simulation do not need to match those of the static
+initial condition. This allows the concentration field
+produced by one static configuration to be used to
+investigate the subsequent effect of a different source
+configuration.
+
+For example, the following command uses the static
+solution for $N=2$ as the initial condition and runs
+a dynamic simulation with $N=3$ sources:
+\begin{lstlisting}[language=bash]
+lake-dynamic --initial-state results/static_N2.npz \
+    --case 3 --output-dir results
+\end{lstlisting}
+
+The simulation is run for a total of 50 days, using
+a time step of 600 seconds. Concentration fields are
+recorded at the initial time and at daily intervals
+throughout the simulation.
+
+\paragraph{Storage of numerical results}
+
+The numerical results are exported as compressed NumPy
+files using the \texttt{np.savez\_compressed} function.
+
+In addition to the final concentration field, the output
+contains the initial concentration distribution,
+concentration snapshots throughout the simulation,
+snapshot times, source positions and the spatial
+coordinates of the computational cells. The physical
+and numerical parameters used in the simulation are
+also stored.
+
+The initial and final concentration fields, together
+with the time-dependent snapshots, allow the evolution
+of the phosphorus distribution to be examined without
+rerunning the numerical solver.
+
+The output filename records both the source count of
+the static initial condition and the source count used
+in the dynamic simulation. For example,
+\texttt{dynamic\_initial\_N2\_new\_N3.npz}
+identifies a simulation initialised from a static
+two-source configuration and subsequently run with
+three sources.
+
+\paragraph{Visualisation and output options} \
+
+In contrast to the static simulations, where visualisation
+can be requested directly from the solver, the dynamic
+results are visualised using a separate command-line
+application, \texttt{lake-animate}. This difference is mostly because
+whereas static simulations are practically instant, dynamic
+simulations are somewhat longer (1min).
+
+The \texttt{lake-animate} application accepts the filename
+of a dynamic simulation output file and displays the
+concentration field as an animation. The concentration
+distribution is updated at each recorded snapshot,
+allowing the temporal evolution of phosphorus transport
+to be examined.
+
+A logarithmic colour scale is used to represent the
+concentration field. The same colour limits are
+maintained throughout the animation so that changes
+in concentration can be compared consistently between
+time steps.
+
+The animation can be displayed interactively or saved
+to a file. For example, the following command displays
+the results of a dynamic simulation:
+\begin{lstlisting}[language=bash]
+lake-animate results/dynamic_initial_N2_new_N3.npz
+\end{lstlisting}
+
+The animation can also be exported by specifying an
+output filename:
+\begin{lstlisting}[language=bash]
+lake-animate results/dynamic_initial_N2_new_N3.npz \
+    --save results/dynamic_initial_N2_new_N3.gif
+\end{lstlisting}
+
+The resulting directory structure for the example
+simulation is:
+\begin{lstlisting}
+results/
+|-- static_N2.npz
+|-- dynamic_initial_N2_new_N3.npz
+|-- dynamic_initial_N2_new_N3.gif
+\end{lstlisting}
+
+\subsection{Results of the Dynamic Simulations}
+
+Initial dynamic simulations showed that the concentration
+distribution rapidly approached the steady-state solution
+corresponding to the new source configuration. This
+behaviour was observed even when the number of pollution
+sources was changed between the initial and dynamic
+simulations. In other words, the concentration field
+evolved quickly from the static solution associated with
+the initial source count towards the static solution
+associated with the new source count.
+
+As a result, the original simulation duration of 50 days
+was found to be unnecessarily long for examining the
+transient behaviour. The time scale was therefore reduced
+by a factor of ten for the simulations presented here.
+The revised simulations cover a total duration of 5 days,
+with a time step of 1 minute. Concentration snapshots
+are recorded every 0.1 days, providing sufficient
+temporal resolution to observe the adjustment of the
+concentration field.
+
+Two transitions are considered: a change from one to
+three pollution sources ($N=1\rightarrow3$), and the
+reverse change from three to one source
+($N=3\rightarrow1$). These cases illustrate how the
+concentration distribution responds both to an increase
+and to a decrease in the number of sources.
+
+\paragraph{Transition from one to three sources} \
+
+The first simulation is initialised using the static
+solution for one pollution source. The source
+configuration is then changed to three sources, and
+the concentration field is allowed to evolve over the
+following five days.
+
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N1_to_N3/day_0.png}
+		\caption{Day 0}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N1_to_N3/day_0.5.png}
+		\caption{Day 0.5}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N1_to_N3/day_1.png}
+		\caption{Day 1}
+	\end{subfigure}
+
+	\medskip
+
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N1_to_N3/day_3.png}
+		\caption{Day 3}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N1_to_N3/day_5.png}
+		\caption{Day 5}
+	\end{subfigure}
+
+	\caption{Evolution of phosphorus concentration following
+	the transition from one to three pollution sources.}
+	\label{fig:dynamic-1-to-3}
+\end{figure}
+
+Figure~\ref{fig:dynamic-1-to-3} shows the redistribution
+of phosphorus following the introduction of the two
+additional sources. The initial concentration field
+reflects the original single-source configuration,
+whereas the subsequent distributions progressively
+approach the steady-state pattern associated with
+three sources. The adjustment occurs relatively quickly,
+with the concentration distribution becoming very close
+to its new steady-state configuration within the
+simulated period.
+
+\paragraph{Transition from three to one source}
+
+The second simulation considers the reverse transition.
+The initial concentration field is taken from the
+static solution for three sources, after which the
+source configuration is reduced to a single source.
+
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N3_to_N1/day_0.png}
+		\caption{Day 0}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N3_to_N1/day_0.5.png}
+		\caption{Day 0.5}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N3_to_N1/day_1.png}
+		\caption{Day 1}
+	\end{subfigure}
+
+	\medskip
+
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N3_to_N1/day_3.png}
+		\caption{Day 3}
+	\end{subfigure}
+	\begin{subfigure}{0.32\textwidth}
+		\includegraphics[width=\linewidth]{figures/N3_to_N1/day_5.png}
+		\caption{Day 5}
+	\end{subfigure}
+
+	\caption{Evolution of phosphorus concentration following
+	the transition from three to one pollution sources.}
+	\label{fig:dynamic-3-to-1}
+\end{figure}
+
+As shown in Figure~\ref{fig:dynamic-3-to-1}, the
+concentration field gradually adjusts to the new
+single-source configuration. The phosphorus
+distribution associated with the two removed sources
+diminishes from adsorption, while the remaining source determines
+the eventual steady-state pattern. As in the previous
+case, the transition takes place over a relatively
+short period compared with the original 50-day
+simulation duration.
+
+\paragraph{Summary} \
+
+Both transitions demonstrate that, for the parameters
+considered, the dynamic concentration field approaches
+the steady-state solution associated with the new
+source configuration relatively rapidly. Consequently,
+the static simulations are sufficient to describe the
+main differences in phosphorus distribution between
+the source configurations examined in this study.
+The dynamic simulations provide additional information
+about the transient adjustment, but do not substantially
+alter the interpretation of the steady-state results.
+The implications of this behaviour are discussed
+further in the conclusion.
+
 %%%%% CONCLUSION %%%%%
 
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
+
+This study investigated the spatial distribution and
+transport of phosphorus in a shallow lake, with
+particular emphasis on the influence of the number
+of pollution sources. A mathematical model was
+developed and solved numerically to examine how
+advection, diffusion and adsorption affect the
+resulting phosphorus concentration field. Both
+steady-state and time-dependent simulations were
+performed, allowing the spatial differences between
+source configurations to be investigated alongside
+their temporal evolution.
+
+The governing equation was formulated as a
+two-dimensional, depth-averaged advection--diffusion
+equation with a first-order adsorption term and
+spatially distributed pollution sources. This
+provided a simplified representation of phosphorus
+transport within the lake. The equation was
+discretised using the finite volume method on a
+Cartesian computational mesh, with numerical
+fluxes used to represent transport between
+neighbouring cells. An upwind scheme was adopted
+for advection, while diffusion was treated using
+central differences. The resulting sparse linear
+systems were solved numerically, with a no-normal-flux
+condition imposed at the lake boundary.
+
+The static simulations demonstrated that the number
+and arrangement of pollution sources have a clear
+influence on the spatial concentration distribution.
+As the number of sources increases, the resulting
+concentration field becomes more spatially
+distributed, with the individual source contributions
+interacting through advection and diffusion. The
+velocity parameter was also found to influence the
+shape and direction of the resulting distributions.
+In particular, the simulations indicated a change
+towards more pronounced downstream accumulation
+at higher velocities. The transition observed in
+the simulations occurred around
+$U=3\times10^{-4}\,\mathrm{m\,s^{-1}}$ for the
+parameters considered. This value isn't a universal threshold,
+however, but rather indicates the tipping point of the balance
+between transport and adsorption within the model.
+
+The dynamic simulations were introduced to
+investigate whether these steady-state differences
+could be observed over a realistic adjustment period.
+By changing the number of sources between the
+initial and subsequent configurations, both the
+transition from one to three sources and the reverse
+transition from three to one source were examined.
+The simulations showed that the concentration
+distribution approached the corresponding new
+steady-state pattern relatively rapidly. This
+behaviour was observed in both transitions, despite
+the different initial and final source configurations.
+
+Consequently, for the physical parameters and
+configurations investigated, the static simulations
+were found to be sufficient to identify and compare
+the main differences between source counts. The
+dynamic simulations provided useful confirmation
+of this result, but did not reveal sufficiently
+different long-term concentration patterns to
+justify the additional computational complexity
+for the comparisons undertaken in this study.
+This does not imply that transient effects are
+generally negligible, but rather that they were
+not essential to the particular comparisons made
+here.
+
+Several assumptions in the model may, however,
+have a significant influence on this conclusion.
+Two limitations are particularly important.
+
+Firstly, phosphorus removal is represented solely
+through adsorption, using a first-order sink term.
+Desorption is not included. In reality, phosphorus
+adsorbed onto suspended particles or deposited in
+lake sediments may subsequently be released back
+into the water column. Such a process could
+introduce an additional source of phosphorus,
+potentially extending the time required for the
+concentration field to reach equilibrium. Including
+desorption could therefore alter both the predicted
+steady-state distributions and the transient
+behaviour, making the dynamic simulations more
+important.
+
+Secondly, the velocity field is highly simplified.
+The model assumes a prescribed, spatially uniform
+velocity directed from the mean source position
+towards the centre of the lake. Actual lake
+circulation is considerably more complex and may
+be influenced by wind, changing weather conditions,
+seasonal variations and local hydrodynamic effects.
+In particular, wind-driven circulation can change
+both the direction and magnitude of water transport.
+Seasonal changes could also produce time-dependent
+flow patterns, meaning that the velocity field
+would no longer remain constant throughout a
+simulation. Accounting for these effects could
+lead to more complex concentration distributions
+and a greater dependence on the temporal evolution
+of the system.
+
+The two-dimensional depth-averaged formulation
+also relies on the assumption that vertical mixing
+is sufficiently rapid for concentration to be
+represented by a single value throughout the water
+column. This assumption is supported, to some
+extent, by the shallow nature of the lake considered,
+with a depth in the approximate range
+$1\,\mathrm{m}<h<3\,\mathrm{m}$. Nevertheless,
+vertical concentration gradients may still develop,
+particularly in the presence of stratification or
+sediment--water interactions. A fully three-dimensional
+model would be required to investigate such effects
+explicitly.
+
+Finally, the numerical results should be interpreted
+in the context of the simplifying assumptions and
+parameter values adopted. The model provides a
+useful framework for investigating the relative
+influence of source configurations, but its
+predictions should not be regarded as a complete
+description of phosphorus dynamics in a real lake.
+More detailed hydrodynamic information, additional
+phosphorus transformation processes and field
+measurements would be needed to improve its
+predictive capability.
+
+Overall, this study demonstrates that a relatively
+simple two-dimensional model can provide useful
+insight into the spatial distribution of phosphorus
+in a shallow lake. Within the scope of the present
+investigation, steady-state analysis is sufficient
+to distinguish the effects of changing the number
+of pollution sources. However, the absence of
+desorption and the simplified representation of
+lake circulation are important limitations that
+could change this result. A more realistic treatment
+of these processes would therefore be the natural
+next step in extending the model and assessing
+whether the conclusions remain valid under more
+complex environmental conditions.
 
 %%%%% BIBLIOGRAPHY %%%%%
 
