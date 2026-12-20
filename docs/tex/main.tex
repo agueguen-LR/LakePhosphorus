@@ -569,57 +569,83 @@ The pollution sources are represented as inputs of
 phosphorus only, and their water discharge is assumed
 to be negligible compared with the volume of the lake.
 
-In shallow lakes, horizontal water currents are influenced
-by several hydrodynamic processes, particularly wind
-forcing. Wind transfers momentum to the water surface,
-generating currents that can produce spatially varying
-flow patterns and large-scale circulation. These
-currents can significantly influence the horizontal
-dispersion of dissolved substances
-\cite{Jozsa2014,PodsetchineSchernewski1999}.
+In shallow lakes, horizontal water currents are influenced by several
+hydrodynamic processes, particularly wind forcing. Wind transfers
+momentum to the water surface, generating currents that can produce
+spatially varying flow patterns and large-scale circulation. These
+currents can significantly influence the horizontal dispersion of
+dissolved substances \cite{Jozsa2014,PodsetchineSchernewski1999}.
 
-The magnitude of these currents can vary considerably
-depending on wind conditions and lake morphology.
-For instance, Borell L{\"o}vstedt and Bengtsson (2008)
-measured surface currents of approximately
-$1\ \mathrm{cm\,s^{-1}}$ in a shallow lake, associated
-with density-driven circulation under relatively
-low-wind conditions \cite{BorellLovstedtBengtsson2008}.
-By comparison, windstorm-driven lake-wide circulation
-velocities can reach approximately
-$0.1$--$0.2\ \mathrm{m\,s^{-1}}$ \cite{Jozsa2014}.
+The magnitude of these currents can vary considerably depending on
+wind conditions and lake morphology. For instance, Borell
+L{\"o}vstedt and Bengtsson (2008) measured surface currents of
+approximately \(1\ \mathrm{cm\,s^{-1}}\) in a shallow lake,
+associated with density-driven circulation under relatively low-wind
+conditions \cite{BorellLovstedtBengtsson2008}. By comparison,
+windstorm-driven lake-wide circulation velocities can reach
+approximately \(0.1\)--\(0.2\ \mathrm{m\,s^{-1}}\) \cite{Jozsa2014}.
 
-Consequently, assuming a uniform and constant horizontal
-velocity field is a simplification of the actual lake
-hydrodynamics. In particular, it does not account for
-wind-induced variations in current direction and
-magnitude, nor for the formation of circulation cells.
-A realistic representation of these effects would
-require additional information about wind forcing,
-bathymetry and shoreline geometry, together with a
-more detailed hydrodynamic model.
+Consequently, assuming a uniform and constant horizontal velocity
+field is a simplification of the actual lake hydrodynamics. In
+particular, it does not account for wind-induced variations in
+current direction and magnitude, nor for the formation of circulation
+cells. A realistic representation of these effects would require
+additional information about wind forcing, bathymetry and shoreline
+geometry, together with a more detailed hydrodynamic model.
 
-Nevertheless, the main objective of the present study
-is to investigate how the number and spatial
-distribution of pollution sources affect phosphorus
-dispersion, rather than to reproduce the complete
-circulation of the lake. A simplified horizontal
-velocity field is therefore adopted to represent
-the mean transport of water from the source region
-towards the interior of the lake. Its magnitude is
-assumed constant and is given by the characteristic
-horizontal velocity $U$.
+Nevertheless, the main objective of the present study is to
+investigate how the number and spatial distribution of pollution
+sources affect phosphorus dispersion, rather than to reproduce the
+complete circulation of the lake. A simplified horizontal velocity
+field is therefore adopted to represent the mean transport of water
+from the source region towards the interior of the lake.
 
-Based on the measurements reported by Borell L{\"o}vstedt
-and Bengtsson (2008), a reference value of
+To select an appropriate velocity magnitude, two estimates are
+considered. First, the measurements reported by Borell L{\"o}vstedt
+and Bengtsson (2008) provide a reference value of approximately
+\(0.01\ \mathrm{m\,s^{-1}}\). Second, an order-of-magnitude estimate
+can be obtained from the total discharge rate, assuming that the
+water flows through a cross-section corresponding to the lake
+diameter and average depth:
+
 \[
-	\boxed{U = 0.01\ \mathrm{m\,s^{-1}}}
+	U_{\mathrm{flow}}=
+	\frac{Q_{\mathrm{total}}}{2Rh}.
 \]
-is selected for the initial simulations. This value
-represents a relatively weak horizontal current and
-provides a reasonable first approximation of the
-background water movement in a shallow lake.
 
+Using the reference parameters gives:
+
+\[
+	U_{\mathrm{flow}}
+	=
+	\frac{3\times10^{-3}}
+	{2\times798\times2}
+	\approx 9.4\times10^{-7}\ \mathrm{m\,s^{-1}}.
+\]
+
+These estimates provide a broad range of plausible velocity
+magnitudes, from approximately \boxed{\(10^{-6}\) to
+\(10^{-2}\ \mathrm{m\,s^{-1}}\)}. Since the estimates differ by
+several orders of magnitude, their geometric mean is selected as the
+reference velocity:
+
+\[
+	U_{\mathrm{ref}}
+	=
+	\sqrt{U_{\mathrm{flow}}\times 0.01}
+	\approx 9.7\times10^{-5}\ \mathrm{m\,s^{-1}}.
+\]
+
+For simplicity, the reference velocity is rounded to:
+
+\[
+	\boxed{U=1\times10^{-4}\ \mathrm{m\,s^{-1}}.}
+\]
+
+This value provides an intermediate estimate between the velocity
+inferred from the discharge rate and the current measured in a
+shallow lake. It is adopted as a simplified representation of the
+background horizontal water movement in the subsequent simulations.
 The velocity field is expressed as
 \[
 	\mathbf{u}(x,y)=
@@ -1211,7 +1237,7 @@ value
 We can therefore conclude, that the energy functional remains
 bounded over time.
 
-\chapter{Numerical Method}
+\chapter{Simulations}
 
 \section{Numerical Method}
 
@@ -1255,7 +1281,7 @@ The reference parameter values are listed here:
 		Adsorption coefficient & $k_{\mathrm{ads}}$
 		& $5.8\times10^{-7}\ \mathrm{s^{-1}}$ \\
 		Characteristic horizontal velocity & $U$
-		& $0.01\ \mathrm{m.s^{-1}}$ \\
+		& $1\times10^{-4}\ \mathrm{m.s^{-1}}$ \\
 		\hline
 	\end{tabular}
 \end{table}
@@ -1472,6 +1498,59 @@ between computational cost and temporal resolution.
 Its adequacy can be checked by comparing the results
 with simulations performed using a smaller time step.
 
+\section{Static Analysis}
+
+\subsection{Static Reasoning}
+
+The static simulations aim to determine the steady-state phosphorus
+concentration distribution for each source configuration. This
+provides an approximation of the concentration distribution in a lake
+that has been receiving pollutants over a sufficiently long period.
+
+At steady state, the concentration is assumed to no longer vary with
+time. Therefore, the temporal derivative in the governing transport
+equation is set to zero:
+
+\[
+	\frac{\partial c}{\partial t}=0.
+\]
+
+The governing equation consequently simplifies to:
+
+\[
+	\boxed{
+		\nabla\cdot(D\nabla C)
+		-\nabla\cdot(\mathbf{u}C)
+		-k_{\mathrm{ads}}C
+		+S(x,y)=0.
+	}
+\]
+
+This simplification assumes that the phosphorus input and the
+physical conditions within the lake have remained sufficiently
+constant for the system to reach an equilibrium between transport,
+diffusion and adsorption.
+
+Although a perfectly steady-state lake is an idealisation, it
+provides a reasonable starting point for the present study. In
+reality, lakes experience variations in flow, temperature and
+pollutant loading over time. However, steady-state phosphorus models
+are commonly used to estimate long-term average concentrations under
+approximately constant loading and environmental conditions
+\cite{EPA2000LakeNutrients, Hosper1997}. Short-term fluctuations are
+therefore neglected, and the resulting concentration distribution
+represents an idealised equilibrium rather than the instantaneous
+state of a real lake.
+
+We assume that the lake has been receiving phosphorus inputs for a
+sufficiently long period for its concentration distribution to
+approach this equilibrium. The resulting steady-state solutions are
+consequently used as initial conditions for the subsequent dynamic simulations.
+
+The static equation is solved separately for each source
+configuration, with (N=1,2,3). The total discharge rate remains
+constant and is divided equally between the sources. All other model
+parameters and boundary conditions are kept unchanged.
 %%%%% CONCLUSION %%%%%
 
 \chapter*{Conclusion}
