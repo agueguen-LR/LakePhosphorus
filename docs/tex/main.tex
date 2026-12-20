@@ -65,28 +65,64 @@
 \begin{titlepage}
 
 	\begin{figure}[htbp]
+		\centering
 		\includegraphics[height=2.2cm]{logo.jpg}
 		\hspace{0.75cm}
 		\includegraphics[height=2.2cm]{mia.png}
 	\end{figure}
 
-	\vspace*{3.5cm}
+	\vspace*{2.5cm}
 
 	\begin{center}
 
-		{\LARGE \textbf{LakePhosphorus} \par}
+		{\Large\scshape LakePhosphorus\par}
+
+		\vspace{1.5cm}
+
+		{\Huge\bfseries
+			Phosphorus Transport in a Shallow Lake
+		\par}
+
+		\vspace{0.5cm}
+
+		{\Large
+			Mathematical Modelling and Numerical Analysis
+		\par}
+
+		\vspace{2cm}
+
+		{\large
+			\textbf{Adrien Gueguen}
+		\par}
 
 		\vspace{1.2cm}
 
 		{\large
-			Adrien Gueguen \\[0.5cm]
-			Master MiX \\[0.5cm]
-			EDP
+			Master's Degree in Mathematics and Applications\\
+			(Master MiX)
 		\par}
 
-		\vspace{1cm}
+		\vspace{0.4cm}
 
-		{\large December 2026 \par}
+		{\large
+			Université de La Rochelle
+		\par}
+
+		\vspace{0.8cm}
+
+		{\large
+			PDE Analysis
+		\par}
+
+		\vfill
+		{\small
+			Source code and \LaTeX{} files:
+			\url{https://github.com/agueguen-LR/LakePhosphorus}
+		}
+
+		\vfill
+
+		{\large December 2026\par}
 
 	\end{center}
 
@@ -103,32 +139,68 @@
 \chapter*{Introduction}
 \addcontentsline{toc}{chapter}{Introduction}
 
-The spatial distribution of pollution sources can have an important
-influence on how a pollutant spreads throughout a lake. In
-particular, the concentration patterns produced by several localized
-sources may differ from those produced by a single source, even when
-the total pollutant input is the same. Understanding this
-relationship is the main focus of this study.
+The spatial distribution of pollution sources can have
+a significant influence on the transport and accumulation
+of pollutants within a lake. In particular, the
+concentration patterns resulting from several
+localised sources may differ considerably from those
+produced by a single source, even when the total
+pollutant input remains unchanged. Understanding how
+the number and spatial arrangement of pollution
+sources affect pollutant distribution is therefore
+important when investigating water quality in aquatic
+environments.
 
-The aim is to investigate how the number and spatial arrangement of
-pollution sources affect the distribution of a pollutant in a shallow
-lake. This is done using a simplified two-dimensional, depth-averaged
-transport model. Phosphorus is chosen as the modelled substance, but
-the governing equation describes general transport processes and
-could be adapted to other dissolved pollutants with relatively few changes.
+The aim of this study is to investigate the influence
+of pollution source configurations on the spatial
+distribution of phosphorus in a shallow lake. A
+simplified two-dimensional, depth-averaged transport
+model is developed to represent the horizontal
+movement of the pollutant. Phosphorus is selected as the substance of
+interest because it is an essential nutrient for aquatic organisms
+and is frequently the limiting nutrient for algal growth in
+freshwater lakes. Consequently, excessive phosphorus inputs can
+contribute to eutrophication and the associated deterioration of lake
+water quality \cite{gibson2000nutrient}. However, the governing
+transport equation represents more general physical processes and
+could be adapted to other dissolved pollutants with relatively few
+modifications.
 
-The model accounts for horizontal advection, diffusion and a
-first-order retention term. Pollution inputs are represented by
-localized Gaussian source distributions. By varying the number and
-positions of the sources while keeping the total pollutant input
-constant, the resulting concentration distributions can be compared
-under consistent conditions.
+The model accounts for horizontal advection and
+diffusion, together with a first-order retention term
+representing phosphorus removal from the water
+column through adsorption. Pollution inputs are
+represented by localised Gaussian source distributions.
+The number and spatial arrangement of these sources
+are varied while maintaining a constant total pollutant
+input, allowing the resulting concentration fields
+to be compared under consistent conditions.
+
+Both steady-state and time-dependent simulations
+are considered. The steady-state model is used to
+investigate the concentration distributions associated
+with different source configurations, while the
+dynamic model examines how the concentration field
+adjusts when the source configuration changes.
+This comparison provides a means of assessing
+whether transient behaviour is necessary to
+understand the differences between the configurations,
+or whether steady-state analysis is sufficient for
+the conditions considered.
+
+The study therefore focuses on the relationship
+between source configuration, transport processes
+and the resulting phosphorus distribution. The
+simplified model also provides an opportunity to
+examine the influence and limitations of the
+assumptions required to represent lake transport
+using a two-dimensional depth-averaged approach.
 
 %%%%% CHAPTER 1 %%%%%
 
-\chapter{Model Formulation and Energy Analysis}
+\chapter{Mathematical Model and Energy Analysis}
 
-\section{Justification for a Two-Dimensional Approximation}
+\section{Justification of the Two-Dimensional Approximation}
 \label{sec:lake_geometry}
 
 \subsection{Physical justification for a two-dimensional model}
@@ -205,7 +277,8 @@ The reference mean depth selected for the initial simulations is:
 	\boxed{h=2\,\mathrm{m}}
 \end{equation}
 
-\subsection{Condition on vertical mixing}
+\subsection{Vertical Mixing Assumption}
+\label{sec:vertical_mixing}
 
 The validity of a depth-averaged approximation depends on
 the relative timescales of vertical mixing and horizontal
@@ -264,7 +337,8 @@ horizontal pollutant transport:
 	}
 \end{equation}
 
-The above condition will be used to assess the consistency
+The above condition will be used at the end of
+Section \ref{vert_consistency} to assess the consistency
 of the depth-averaged approximation once the horizontal
 transport parameters have been established. Nevertheless,
 a two-dimensional model will be adopted throughout this
@@ -276,7 +350,7 @@ will be taken into account when interpreting the results.
 \section{Governing Equation for Phosphorus Transport}
 \label{sec:governing_equation}
 
-\subsection{Advection--diffusion--adsorption equation}
+\subsection{Advection--Diffusion--Adsorption Model}
 
 The transport of dissolved phosphorus within the lake is
 described using a two-dimensional depth-averaged
@@ -317,7 +391,7 @@ horizontal diffusion, and phosphorus removal through
 adsorption onto lake sediments, together with external
 pollution inputs.
 
-\subsection{Representation of localized pollution sources}
+\subsection{Representation of Localised Pollution Sources}
 
 The pollution inputs are assumed to operate continuously
 at fixed positions within the lake.
@@ -345,12 +419,12 @@ Gaussian spatial distribution is introduced:
 	\right).
 \end{equation}
 
+Here, $h$ is the lake depth and $\sigma_i$ characterizes
+the spatial extent of the $i$-th pollution input.
+
 The factor $\frac{1}{2\pi\sigma_i^2}$ is the normalization
 factor, ensuring that the Gaussian spatial distribution
 integrates to one over the horizontal plane.
-
-Here, $h$ is the lake depth and $\sigma_i$ characterizes
-the spatial extent of the $i$-th pollution input.
 
 The factor $1/h$ accounts for the vertical depth-averaging
 of the phosphorus mass input. Since the model is two-dimensional,
@@ -411,7 +485,7 @@ distribution are primarily due to the number and
 spatial arrangement of the sources, rather than
 changes in the total pollution input.
 
-\subsection{Choice of the phosphorus adsorption model}
+\subsection{Phosphorus Adsorption Model}
 \label{subsec:adsorption_model}
 
 Phosphorus retention by lake sediments involves several
@@ -591,10 +665,8 @@ windstorm-driven lake-wide circulation velocities can reach
 approximately \(0.1\)--\(0.2\ \mathrm{m\,s^{-1}}\) \cite{Jozsa2014}.
 
 Consequently, assuming a uniform and constant horizontal velocity
-field is a simplification of the actual lake hydrodynamics. In
-particular, it does not account for wind-induced variations in
-current direction and magnitude, nor for the formation of circulation
-cells. A realistic representation of these effects would require
+field is an extreme simplification of the actual lake hydrodynamics.
+A realistic representation of these effects would require
 additional information about wind forcing, bathymetry and shoreline
 geometry, together with a more detailed hydrodynamic model.
 
@@ -729,6 +801,31 @@ Thus, the velocity is allowed to have a tangential
 component along the shoreline, but no normal component.
 The velocity field must consequently be adjusted near
 the boundary to satisfy this condition.
+
+\paragraph{Consistency of the depth-averaged approximation.} \
+\label{vert_consistency}
+
+As discussed in Section~\ref{sec:vertical_mixing},
+the validity of the depth-averaged approximation can
+now be assessed by comparing the vertical mixing timescale
+with the characteristic horizontal transport timescale:
+\[
+	t_{\mathrm{mix},z}\sim\frac{h^2}{K_z},
+	\qquad
+	t_{\mathrm{horizontal}}
+	\sim\min\left(\frac{R}{U},\frac{R^2}{D}\right).
+\]
+Using the reference parameters
+$h=2\,\mathrm{m}$, $K_z=10^{-5}\,\mathrm{m^2/s}$,
+$R\approx798\,\mathrm{m}$, $U=10^{-4}\,\mathrm{m/s}$
+and $D=0.1\,\mathrm{m^2/s}$ gives
+$t_{\mathrm{mix},z}\approx4.6$ days and
+$t_{\mathrm{horizontal}}\approx73.8$ days.
+Vertical mixing is therefore faster than horizontal
+transport at the lake scale, supporting the
+depth-averaged approximation for the reference case.
+This comparison is indicative and does not guarantee
+complete vertical homogeneity.
 
 \section{Energy Estimate and Stability Analysis}
 \label{sec:energy}
@@ -903,7 +1000,7 @@ contribution is always non-positive. Thus, diffusion
 reduces the energy associated with spatial variations
 in concentration.
 
-\subsection{Resulting energy estimate}
+\subsection{Energy Estimate}
 
 Combining the expressions obtained above gives
 
@@ -967,7 +1064,7 @@ interpretations:
 		concentration.
 \end{itemize}
 
-\subsection{Implications for Stability}
+\subsection{Stability Implications}
 
 The first two terms of the equation represent the removal of concentration
 energy through diffusion and adsorption, respectively.
@@ -1242,7 +1339,7 @@ value
 We can therefore conclude, that the energy functional remains
 bounded over time.
 
-\chapter{Simulations}
+\chapter{Numerical Simulations}
 
 \section{Numerical Method}
 
@@ -1503,9 +1600,9 @@ between computational cost and temporal resolution.
 Its adequacy can be checked by comparing the results
 with simulations performed using a smaller time step.
 
-\section{Static Analysis}
+\section{Static Simulations}
 
-\subsection{Static Reasoning}
+\subsection{Static Formulation}
 
 The static simulations aim to determine the steady-state phosphorus
 concentration distribution for each source configuration. This
@@ -1517,7 +1614,7 @@ time. Therefore, the temporal derivative in the governing transport
 equation is set to zero:
 
 \[
-	\frac{\partial c}{\partial t}=0.
+	\frac{\partial C}{\partial t}=0.
 \]
 
 The governing equation consequently simplifies to:
@@ -1569,13 +1666,19 @@ fluxes across shared cell faces.
 The resulting discretised steady-state equation can be
 written in matrix form as
 \[
-	\mathbf{A}\mathbf{C}=\mathbf{b},
+	\mathbf{L}\mathbf{C}=\mathbf{S},
 \]
 where $\mathbf{C}$ contains the unknown phosphorus
 concentrations in all computational cells. The matrix
-$\mathbf{A}$ represents the discretised diffusion,
-advection and adsorption contributions, while $\mathbf{b}$
+$\mathbf{L}$ represents the discretised diffusion,
+advection and adsorption contributions, while $\mathbf{S}$
 contains the integrated phosphorus source terms.
+
+The spatial discretisation follows the same finite-volume
+principles as those used in the time-dependent formulation
+presented in great depth in Section~\ref{subsec:dynamic_discretisation}.
+You can therefore refer to that section for a
+detailed explanation of the construction of these matrices.
 
 The system is solved using a sparse linear solver, since
 each computational cell interacts primarily with its
@@ -1655,11 +1758,6 @@ and dynamic stages of the numerical study.
 
 \paragraph{Visualisation and output options} \
 
-Visualisation code is written separately, in \texttt{static\_plot.py}.
-Separating the plotting functionality from the numerical solver
-avoids unnecessary repetition of computational work when modifying
-the presentation of the results.
-
 The plotting function accepts the source configurations
 to be displayed and the directory containing the
 corresponding numerical output files. It automatically
@@ -1695,7 +1793,7 @@ results/
 |-- static_concentration.png
 \end{lstlisting}
 
-\subsection{Static simulation results}
+\subsection{Static Simulation Results}
 
 The static simulations are first examined using the
 reference values from Table~\ref{tab:model_parameters}
@@ -1806,9 +1904,9 @@ approximately $3\times10^{-4}\ \mathrm{m\,s^{-1}}$
 produces a noticeable change in the balance between
 advective transport and adsorption.
 
-\section{Dynamic Analysis}
+\section{Dynamic Simulations}
 
-\subsection{Dynamic Reasoning}
+\subsection{Dynamic Formulation}
 
 \subsubsection{Initial Condition and Time Discretisation}
 
@@ -1853,6 +1951,7 @@ improved numerical stability compared with an explicit scheme,
 particularly when diffusion imposes restrictive time-step conditions.
 
 \subsubsection{Spatial Discretisation and Matrix Formulation}
+\label{subsec:dynamic_discretisation}
 
 As in the static model, we use a finite-volume method to discretise
 the lake into individual cells. Integrating the governing equation
@@ -1947,7 +2046,12 @@ term gives the following matrix coefficients:
 where $\mathcal{N}(i)$ denotes the set of cells sharing a face
 with cell $i$.
 
-Consequently, the spatial operator is sparse and has the general
+The factor $1/A_i$ arises from dividing the
+finite-volume balance by the area of cell $i$,
+converting the net flux through its faces into a
+rate of change of concentration.
+
+The spatial operator is sparse and has the general
 structure
 \begin{equation}
 	\mathbf{L} =
@@ -1969,17 +2073,54 @@ condition. Consequently, these boundary faces do not contribute
 to the corresponding matrix coefficients, and the summations
 automatically account for the reduced number of neighbours.
 
+\paragraph{Source term $\mathbf{S}$} \
+
+The source term is discretised by evaluating the
+Gaussian source distribution at the centre of each
+computational cell. For $N$ pollution sources, the
+continuous source term is defined as
+\begin{equation}
+	S(x,y)
+	=
+	\sum_{j=1}^{N}
+	\frac{2Q_j C_{\mathrm{in}}}{2\pi\sigma^2 h}
+	\exp\left(
+		-\frac{(x-x_j)^2+(y-y_j)^2}{2\sigma^2}
+	\right),
+\end{equation}
+where $(x_j,y_j)$ denotes the position of source $j$,
+$Q_j$ its discharge rate, $C_{\mathrm{in}}$ the
+incoming phosphorus concentration, $\sigma$ the
+Gaussian width and $h$ the lake depth. The factor of
+two approximately compensates for the part of each
+Gaussian distribution lying outside the lake boundary.
+
+For each cell $i$, the source contribution is then
+approximated by
+\begin{equation}
+	S_i = S(x_i,y_i),
+\end{equation}
+where $(x_i,y_i)$ is the cell centre. The corresponding
+integrated source contribution in the finite-volume
+balance is $A_i S_i$, which is included in the
+right-hand side vector $\mathbf{S}$.
+
+The discrete source vector is therefore assembled as
+\begin{equation}
+	\mathbf{S}
+	=
+	\begin{pmatrix}
+		A_1 S_1 \\
+		A_2 S_2 \\
+		\vdots \\
+		A_{N_c} S_{N_c}
+	\end{pmatrix},
+\end{equation}
+where $N_c$ is the total number of computational
+cells and $A_i S_i$ is the integrated source
+contribution in cell $i$.
+
 \subsection{Implementation of the Dynamic Simulations}
-
-The initial phosphorus concentration is obtained by loading a
-previously calculated static solution from a compressed NumPy file.
-
-As in the static simulations, the system is represented
-by a sparse matrix because each computational cell
-interacts primarily with its neighbouring cells. At the
-lake boundary, advective and diffusive fluxes are set
-to zero, consistent with the no-normal-flux boundary
-condition.
 
 \paragraph{Simulation execution} \
 
@@ -2022,7 +2163,7 @@ a time step of 600 seconds. Concentration fields are
 recorded at the initial time and at daily intervals
 throughout the simulation.
 
-\paragraph{Storage of numerical results}
+\paragraph{Storage of numerical results} \
 
 The numerical results are exported as compressed NumPy
 files using the \texttt{np.savez\_compressed} function.
@@ -2093,7 +2234,7 @@ results/
 |-- dynamic_initial_N2_new_N3.gif
 \end{lstlisting}
 
-\subsection{Results of the Dynamic Simulations}
+\subsection{Dynamic Simulation Results}
 
 Initial dynamic simulations showed that the concentration
 distribution rapidly approached the steady-state solution
@@ -2172,7 +2313,7 @@ with the concentration distribution becoming very close
 to its new steady-state configuration within the
 simulated period.
 
-\paragraph{Transition from three to one source}
+\paragraph{Transition from three to one source} \
 
 The second simulation considers the reverse transition.
 The initial concentration field is taken from the
@@ -2321,7 +2462,7 @@ through adsorption, using a first-order sink term.
 Desorption is not included. In reality, phosphorus
 adsorbed onto suspended particles or deposited in
 lake sediments may subsequently be released back
-into the water column. Such a process could
+into the water column \cite{Wang2003}. Such a process could
 introduce an additional source of phosphorus,
 potentially extending the time required for the
 concentration field to reach equilibrium. Including
@@ -2338,14 +2479,13 @@ circulation is considerably more complex and may
 be influenced by wind, changing weather conditions,
 seasonal variations and local hydrodynamic effects.
 In particular, wind-driven circulation can change
-both the direction and magnitude of water transport.
-Seasonal changes could also produce time-dependent
-flow patterns, meaning that the velocity field
-would no longer remain constant throughout a
-simulation. Accounting for these effects could
-lead to more complex concentration distributions
-and a greater dependence on the temporal evolution
-of the system.
+both the direction and magnitude of water transport
+\cite{PodsetchineSchernewski1999, ZhangChen2023}. Seasonal changes
+could also produce time-dependent flow patterns, meaning that the
+velocity field would no longer remain constant throughout a
+simulation. Accounting for these effects could lead to more complex
+concentration distributions and a greater dependence on the temporal
+evolution of the system.
 
 The two-dimensional depth-averaged formulation
 also relies on the assumption that vertical mixing
@@ -2357,9 +2497,9 @@ with a depth in the approximate range
 $1\,\mathrm{m}<h<3\,\mathrm{m}$. Nevertheless,
 vertical concentration gradients may still develop,
 particularly in the presence of stratification or
-sediment--water interactions. A fully three-dimensional
-model would be required to investigate such effects
-explicitly.
+sediment--water interactions \cite{KowalczewskaMadura2020, Wang2003}.
+A fully three-dimensional model would be required to investigate such
+effects explicitly.
 
 Finally, the numerical results should be interpreted
 in the context of the simplifying assumptions and
